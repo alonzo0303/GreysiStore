@@ -19,3 +19,13 @@ Todas las fotos de `src/main/resources/static/img/productos/` son **provisionale
 | set-pinceles | www.Pixel.la Free Stock Photos | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brush-makeup-make-up-brushes_(24244266921).jpg) |
 | esponjas-triangulo | Evi Michailidou | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Triangle_latex_makeup_sponges_-_%CE%A4%CF%81%CE%B9%CE%B3%CF%89%CE%BD%CE%B9%CE%BA%CE%AC_%CE%BB%CE%AC%CF%84%CE%B5%CE%BE_%CF%83%CF%86%CE%BF%CF%85%CE%B3%CE%B3%CE%B1%CF%81%CE%AC%CE%BA%CE%B9%CE%B1_%CE%BC%CE%B1%CE%BA%CE%B9%CE%B3%CE%B9%CE%AC%CE%B6.JPG) |
 | esmalte-glitter | Romina Campos | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Glitter_nail_polish_bottle.jpg) |
+
+## Fotos de servicios (`static/img/servicios/`)
+
+| Archivo | Autor | Licencia | Fuente |
+|---|---|---|---|
+| unas-nail-art | E911a | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nail_art_in_Makati_(Metro_Manila;_2023-08-18)_E911a_04.jpg) |
+| unas-francesa | Theknowhau | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:French_Manicure_with_Glitter_nail_art_on_ring_finger.jpg) |
+| unas-gel | Nunolupus | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Extens%C3%B5es_de_Gel_French_Nail_com_Nail_Art.jpg) |
+| laceado | geehairimages | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Woman_Using_Hair_Straighteners_02.jpg) |
+| maquillaje-social | Criteria Pro Lash | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Eyelash.jpg) |

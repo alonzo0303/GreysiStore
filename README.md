@@ -1,6 +1,6 @@
 # GreysiStore
 
-Tienda web de maquillaje: labiales, bases, sombras, skincare y accesorios. Los clientes arman su carrito en la web y envían el pedido ya escrito por WhatsApp.
+Tienda web de maquillaje y salón: labiales, bases, sombras, skincare y accesorios, más reserva de citas de uñas, laceados, maquillaje y cejas. Las clientas arman su carrito o eligen servicio, día y hora, y envían el pedido o la cita ya escritos por WhatsApp.
 
 **Stack:** Spring Boot 4 (Java 21) · Thymeleaf · Tailwind CSS v4.
 
@@ -35,14 +35,18 @@ npm run css:watch     # mientras editas
 | Número de WhatsApp e Instagram | `src/main/resources/application.properties` (`tienda.whatsapp`, `tienda.instagram`) |
 | Productos, precios, tonos y descripciones | `src/main/java/com/greysistore/catalogo/CatalogoService.java` |
 | Categorías | `src/main/java/com/greysistore/catalogo/Categoria.java` |
+| Servicios del salón (uñas, laceados, cejas…), precios y duración | `src/main/java/com/greysistore/reservas/ServiciosService.java` |
+| Horario de atención y días cerrados | `src/main/java/com/greysistore/reservas/HorarioAtencion.java` |
 | Colores y tipografías | bloque `@theme` en `src/main/tailwind/app.css` |
-| Páginas | `src/main/resources/templates/` (`inicio`, `catalogo`, `producto`, `carrito`, `fragmentos`) |
+| Páginas | `src/main/resources/templates/` (`inicio`, `catalogo`, `producto`, `carrito`, `reservas`, `reserva-enviar`, `fragmentos`) |
 | Fotos | `src/main/resources/static/img/productos/` (cada foto en 500, 960 y 1280 px, formato `.webp`) |
 
 ## Pendiente antes de publicar
 
 - Poner el número real de WhatsApp (ahora es `51900000000`, de prueba) y el enlace de Instagram.
 - Reemplazar las fotos: son provisionales de Wikimedia Commons (ver `CREDITOS.md`). Lo ideal: cada producto sobre un fondo liso, con luz de ventana.
+- Revisar los servicios del salón, sus precios y duraciones, y el horario (lunes a viernes 9 a 20, sábado 9 a 18, domingo cerrado): son ejemplos.
+- Las reservas no bloquean la agenda solas: la cita se confirma cuando respondes por WhatsApp.
 - Revisar precios, monto de envío gratis (S/ 99, en `Carrito.java`), horario de atención y formas de pago, que son ejemplos.
 - Logo: por ahora el nombre va escrito en tipografía; si hay logo, va en `fragmentos.html`.
 

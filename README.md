@@ -1,2 +1,52 @@
 # GreysiStore
-Horario/Maquillaje
+
+Tienda web de maquillaje: labiales, bases, sombras, skincare y accesorios. Los clientes arman su carrito en la web y envían el pedido ya escrito por WhatsApp.
+
+**Stack:** Spring Boot 4 (Java 21) · Thymeleaf · Tailwind CSS v4.
+
+## Cómo verla en tu PC
+
+Necesitas Java 21 (Maven no hace falta: el proyecto trae `mvnw`).
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Abre <http://localhost:8080>. Si el puerto 8080 está ocupado, usa otro:
+
+```powershell
+$env:PORT = "8081"; .\mvnw.cmd spring-boot:run
+```
+
+## Estilos (Tailwind)
+
+El CSS ya compilado está en `src/main/resources/static/css/app.css`, así que la web funciona sin Node. Si cambias clases en las plantillas o en `src/main/tailwind/app.css`, vuelve a compilarlo (necesitas Node):
+
+```powershell
+npm install
+npm run css:build     # una vez
+npm run css:watch     # mientras editas
+```
+
+## Dónde cambiar cada cosa
+
+| Qué | Dónde |
+|---|---|
+| Número de WhatsApp e Instagram | `src/main/resources/application.properties` (`tienda.whatsapp`, `tienda.instagram`) |
+| Productos, precios, tonos y descripciones | `src/main/java/com/greysistore/catalogo/CatalogoService.java` |
+| Categorías | `src/main/java/com/greysistore/catalogo/Categoria.java` |
+| Colores y tipografías | bloque `@theme` en `src/main/tailwind/app.css` |
+| Páginas | `src/main/resources/templates/` (`inicio`, `catalogo`, `producto`, `carrito`, `fragmentos`) |
+| Fotos | `src/main/resources/static/img/productos/` (cada foto en 500, 960 y 1280 px, formato `.webp`) |
+
+## Pendiente antes de publicar
+
+- Poner el número real de WhatsApp (ahora es `51900000000`, de prueba) y el enlace de Instagram.
+- Reemplazar las fotos: son provisionales de Wikimedia Commons (ver `CREDITOS.md`). Lo ideal: cada producto sobre un fondo liso, con luz de ventana.
+- Revisar precios, monto de envío gratis (S/ 99, en `Carrito.java`), horario de atención y formas de pago, que son ejemplos.
+- Logo: por ahora el nombre va escrito en tipografía; si hay logo, va en `fragmentos.html`.
+
+## Ramas
+
+- `main`: versión aprobada.
+- `develop`: cambios en revisión. Todo el trabajo nuevo entra aquí primero.

@@ -1,0 +1,40 @@
+package com.greysistore.web;
+
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+import com.greysistore.carrito.Carrito;
+import com.greysistore.catalogo.Categoria;
+
+/** Lo que necesitan todas las páginas: categorías del menú, carrito y contacto. */
+@ControllerAdvice
+public class DatosGlobales {
+
+    private final Carrito carrito;
+    private final TiendaProperties tienda;
+
+    public DatosGlobales(Carrito carrito, TiendaProperties tienda) {
+        this.carrito = carrito;
+        this.tienda = tienda;
+    }
+
+    @ModelAttribute("categorias")
+    public Categoria[] categorias() {
+        return Categoria.values();
+    }
+
+    @ModelAttribute("cantidadCarrito")
+    public int cantidadCarrito() {
+        return carrito.getCantidadTotal();
+    }
+
+    @ModelAttribute("whatsappContacto")
+    public String whatsappContacto() {
+        return tienda.enlaceWhatsApp("Hola GreysiStore, tengo una consulta sobre un producto.");
+    }
+
+    @ModelAttribute("instagram")
+    public String instagram() {
+        return tienda.instagram();
+    }
+}

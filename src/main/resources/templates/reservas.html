@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Reservar cita de uñas, laceado o maquillaje · GreysiStore', 'Manicure, uñas en gel y acrílicas, laceado con plancha o keratina, maquillaje y cejas. Elige servicio, día y hora, y pide tu cita por WhatsApp.')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main id="contenido">
+
+  <!-- Encabezado con horario -->
+  <section class="envoltura grid gap-10 pb-16 pt-12 md:pt-16 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16" aria-labelledby="titulo-reservas">
+    <div class="animate-entrar">
+      <p class="etiqueta">Servicios y reservas</p>
+      <h1 id="titulo-reservas" class="mt-4 text-[2.6rem] font-medium leading-[1.05] tracking-tight sm:text-6xl">
+        Reserva tu cita de <em class="font-normal text-frambuesa">uñas, laceado</em> o maquillaje
+      </h1>
+      <p class="mt-5 max-w-xl text-lg leading-relaxed text-tinta-suave">
+        Elige el servicio, el día y la hora. Te llega la solicitud lista para enviar por WhatsApp y te confirmamos la cita.
+      </p>
+      <a href="#agenda" class="boton-principal mt-8">Elegir día y hora</a>
+    </div>
+    <aside class="rounded-3xl bg-white p-6 ring-1 ring-tinta/5 sm:p-8 animate-entrar [animation-delay:100ms]" aria-labelledby="titulo-horario">
+      <h2 id="titulo-horario" class="font-sans text-base font-semibold">Horario de atención</h2>
+      <dl class="mt-4 divide-y divide-tinta/10">
+        <div th:each="f : ${tablaHorario}" class="flex justify-between gap-4 py-3">
+          <dt th:text="${f.dia}">Lunes a viernes</dt>
+          <dd class="tabular-nums" th:classappend="${f.cerrado} ? 'text-tinta-suave' : 'font-semibold'" th:text="${f.horas}">9:00 a 20:00</dd>
+        </div>
+      </dl>
+      <p class="mt-4 text-sm text-tinta-suave">Llega 5 minutos antes. Si no puedes venir, avísanos por WhatsApp para darle el turno a otra clienta.</p>
+    </aside>
+  </section>
+
+  <!-- Servicios por tipo -->
+  <section class="bg-arena py-20 md:py-24" aria-labelledby="titulo-servicios">
+    <div class="envoltura">
+      <h2 id="titulo-servicios" class="text-4xl font-medium tracking-tight md:text-5xl">Servicios y precios</h2>
+      <div class="mt-12 space-y-14">
+        <div th:each="grupo : ${serviciosPorTipo}" class="grid gap-6 lg:grid-cols-[22rem_1fr] lg:gap-12">
+          <div class="foto-zoom overflow-hidden rounded-3xl lg:self-start">
+            <img th:src="@{/img/servicios/{i}-960.webp(i=${grupo.key.imagen})}"
+                 th:srcset="|@{/img/servicios/{i}-500.webp(i=${grupo.key.imagen})} 500w, @{/img/servicios/{i}-960.webp(i=${grupo.key.imagen})} 960w|"
+                 sizes="(max-width: 1023px) 100vw, 22rem" width="960" height="720" alt="" loading="lazy"
+                 class="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-(--ease-salida) lg:aspect-[4/5]">
+          </div>
+          <div>
+            <h3 class="text-3xl font-medium" th:text="${grupo.key.nombre}">Uñas</h3>
+            <ul class="mt-5 divide-y divide-tinta/10 border-y border-tinta/10">
+              <li th:each="s : ${grupo.value}">
+                <a th:href="@{/reservas(servicio=${s.slug}, fecha=${fechaIso})} + '#agenda'"
+                   class="group flex items-start justify-between gap-4 py-5 transition-colors hover:text-frambuesa">
+                  <span class="min-w-0">
+                    <span class="block font-semibold" th:text="${s.nombre}">Manicure</span>
+                    <span class="mt-1 block text-sm leading-relaxed text-tinta-suave" th:text="${s.descripcion}">Descripción</span>
+                    <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-tinta-suave">
+                      <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                      <span th:text="${s.duracionTexto}">45 min</span>
+                    </span>
+                  </span>
+                  <span class="shrink-0 text-right">
+                    <span class="block whitespace-nowrap font-bold tabular-nums">
+                      <span th:if="${s.desde}" class="text-xs font-semibold text-tinta-suave">desde </span>
+                      <span th:text="|S/ ${#numbers.formatDecimal(s.precio, 1, 0, 'POINT')}|">S/ 25</span>
+                    </span>
+                    <span class="mt-2 inline-flex min-h-9 items-center rounded-full bg-white px-3 text-xs font-semibold ring-1 ring-tinta/10 transition-colors group-hover:bg-frambuesa group-hover:text-white group-hover:ring-frambuesa">Reservar</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Agenda -->
+  <section id="agenda" class="py-20 md:py-24" aria-labelledby="titulo-agenda">
+    <div class="envoltura">
+      <h2 id="titulo-agenda" class="text-4xl font-medium tracking-tight md:text-5xl">Elige día y hora</h2>
+      <p class="mt-3 max-w-xl text-tinta-suave">Las horas se ajustan a la duración del servicio y al horario de cada día.</p>
+
+      <form th:action="@{/reservas} + '#agenda'" th:object="${reserva}" method="post" novalidate
+            class="mt-10 grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-12" data-reserva>
+        <div class="space-y-10">
+
+          <!-- 1. Servicio -->
+          <div>
+            <label for="servicio" class="flex items-center gap-3 text-lg font-semibold">
+              <span class="grid size-8 place-items-center rounded-full bg-tinta text-sm text-white">1</span> Servicio
+            </label>
+            <select id="servicio" th:field="*{servicio}" class="campo mt-4 w-full rounded-2xl py-3 sm:max-w-md" data-recargar
+                    th:attr="aria-invalid=${#fields.hasErrors('servicio')}, aria-describedby=${#fields.hasErrors('servicio')} ? 'error-servicio' : null">
+              <option value="">Elige un servicio</option>
+              <optgroup th:each="grupo : ${serviciosPorTipo}" th:label="${grupo.key.nombre}">
+                <option th:each="s : ${grupo.value}" th:value="${s.slug}"
+                        th:text="|${s.nombre} · ${s.duracionTexto} · ${s.desde ? 'desde ' : ''}S/ ${#numbers.formatDecimal(s.precio, 1, 0, 'POINT')}|">Manicure</option>
+              </optgroup>
+            </select>
+            <p id="error-servicio" th:if="${#fields.hasErrors('servicio')}" th:errors="*{servicio}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+          </div>
+
+          <!-- 2. Día -->
+          <fieldset>
+            <legend class="flex items-center gap-3 text-lg font-semibold">
+              <span class="grid size-8 place-items-center rounded-full bg-tinta text-sm text-white">2</span> Día
+            </legend>
+            <ul class="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6">
+              <li th:each="d : ${dias}">
+                <a th:href="@{/reservas(servicio=${reserva.servicio}, fecha=${d.iso})} + '#agenda'"
+                   class="flex min-h-16 flex-col items-center justify-center rounded-2xl ring-1 transition-[background-color,color,transform] duration-200 active:scale-95"
+                   th:classappend="${d.iso == fechaIso} ? 'bg-tinta text-white ring-tinta' : 'bg-white ring-tinta/10 hover:ring-tinta/40'"
+                   th:attr="aria-current=${d.iso == fechaIso ? 'date' : null}">
+                  <span class="text-xs font-semibold uppercase tracking-wide" th:text="${d.dia}">Lun</span>
+                  <span class="font-display text-xl tabular-nums" th:text="${d.numero}">15</span>
+                  <span class="sr-only" th:text="${d.mes}">dic</span>
+                </a>
+              </li>
+            </ul>
+            <div class="mt-4 flex flex-wrap items-center gap-3 text-sm">
+              <label for="fecha" class="text-tinta-suave">Otra fecha:</label>
+              <input id="fecha" type="date" th:field="*{fecha}" th:min="${hoy}" th:max="${ultimoDia}" class="campo" data-recargar
+                     th:attr="aria-invalid=${#fields.hasErrors('fecha')}">
+            </div>
+            <p th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+            <p th:if="${fechaCerrada and !#fields.hasErrors('fecha')}" class="mt-2 text-sm font-semibold text-frambuesa">Ese día el salón está cerrado. Elige otro.</p>
+            <noscript><button type="submit" formmethod="get" class="boton-secundario mt-4 min-h-11">Ver horas</button></noscript>
+          </fieldset>
+
+          <!-- 3. Hora -->
+          <fieldset>
+            <legend class="flex items-center gap-3 text-lg font-semibold">
+              <span class="grid size-8 place-items-center rounded-full bg-tinta text-sm text-white">3</span> Hora
+              <span th:if="${fechaTexto != null and elegido != null}" class="text-sm font-normal text-tinta-suave" th:text="|· ${fechaTexto}|">· Lunes 15</span>
+            </legend>
+            <p th:if="${elegido == null or fechaIso == null}" class="mt-4 rounded-2xl bg-arena px-5 py-4 text-sm text-tinta-suave">
+              Elige un servicio y un día para ver las horas libres.
+            </p>
+            <p th:if="${elegido != null and fechaIso != null and horas.isEmpty() and !fechaCerrada}" class="mt-4 rounded-2xl bg-arena px-5 py-4 text-sm text-tinta-suave">
+              No quedan horas para este servicio ese día. Prueba con otro día.
+            </p>
+            <div th:unless="${horas.isEmpty()}" class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
+              <label th:each="h : ${horas}" class="cursor-pointer">
+                <input type="radio" name="hora" th:value="${h}" th:checked="${h == horaElegida}" class="peer sr-only">
+                <span class="flex min-h-12 items-center justify-center rounded-2xl bg-white font-semibold tabular-nums ring-1 ring-tinta/10 transition-colors hover:ring-tinta/40 peer-checked:bg-frambuesa peer-checked:text-white peer-checked:ring-frambuesa peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-frambuesa"
+                      th:text="${h}">10:00</span>
+              </label>
+            </div>
+            <p th:if="${#fields.hasErrors('hora')}" th:errors="*{hora}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+          </fieldset>
+
+          <!-- 4. Datos -->
+          <fieldset>
+            <legend class="flex items-center gap-3 text-lg font-semibold">
+              <span class="grid size-8 place-items-center rounded-full bg-tinta text-sm text-white">4</span> Tus datos
+            </legend>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="nombre" class="text-sm font-semibold">Nombre</label>
+                <input id="nombre" type="text" th:field="*{nombre}" autocomplete="given-name" maxlength="60"
+                       class="campo mt-2 w-full rounded-2xl" th:attr="aria-invalid=${#fields.hasErrors('nombre')}">
+                <p th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+              </div>
+              <div>
+                <label for="celular" class="text-sm font-semibold">Celular</label>
+                <input id="celular" type="tel" th:field="*{celular}" autocomplete="tel-national" inputmode="numeric" maxlength="11" placeholder="9XX XXX XXX"
+                       class="campo mt-2 w-full rounded-2xl" th:attr="aria-invalid=${#fields.hasErrors('celular')}">
+                <p th:if="${#fields.hasErrors('celular')}" th:errors="*{celular}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="nota" class="text-sm font-semibold">Nota <span class="font-normal text-tinta-suave">(opcional)</span></label>
+                <textarea id="nota" th:field="*{nota}" rows="3" maxlength="300"
+                          class="mt-2 w-full rounded-2xl bg-white px-4 py-3 ring-1 ring-tinta/15 focus:outline-none focus:ring-frambuesa"
+                          placeholder="Ej.: diseño que quieres, largo del cabello o tipo de evento"></textarea>
+                <p th:if="${#fields.hasErrors('nota')}" th:errors="*{nota}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- Resumen -->
+        <aside class="rounded-3xl bg-arena p-6 sm:p-8 lg:sticky lg:top-24 lg:self-start" aria-labelledby="titulo-tu-cita">
+          <h3 id="titulo-tu-cita" class="text-2xl font-medium">Tu cita</h3>
+          <dl class="mt-5 space-y-3 text-[15px]">
+            <div class="flex justify-between gap-4"><dt class="text-tinta-suave">Servicio</dt><dd class="text-right font-semibold" th:text="${elegido != null ? elegido.nombre : '—'}">—</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-tinta-suave">Duración</dt><dd th:text="${elegido != null ? elegido.duracionTexto : '—'}">—</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-tinta-suave">Día</dt><dd class="text-right" th:text="${fechaTexto != null ? fechaTexto : '—'}">—</dd></div>
+            <div class="flex justify-between gap-4 border-t border-tinta/10 pt-4 text-lg font-bold">
+              <dt>Precio</dt>
+              <dd class="tabular-nums" th:text="${elegido != null ? (elegido.desde ? 'desde ' : '') + 'S/ ' + #numbers.formatDecimal(elegido.precio, 1, 0, 'POINT') : '—'}">—</dd>
+            </div>
+          </dl>
+          <button type="submit" class="boton-whatsapp mt-6 w-full">Pedir cita por WhatsApp</button>
+          <p class="mt-3 text-center text-xs text-tinta-suave">Revisamos la agenda y te confirmamos por WhatsApp. Pagas en el salón.</p>
+        </aside>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<a th:replace="~{fragmentos :: whatsapp}"></a>
+</body>
+</html>

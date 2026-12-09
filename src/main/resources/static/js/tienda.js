@@ -39,6 +39,21 @@ document.addEventListener("DOMContentLoaded", () => {
     select.addEventListener("change", () => select.form.submit())
   );
 
+  // Reservas: al cambiar servicio o fecha, se recargan las horas libres
+  const formReserva = document.querySelector("[data-reserva]");
+  if (formReserva) {
+    formReserva.querySelectorAll("[data-recargar]").forEach((campo) =>
+      campo.addEventListener("change", () => {
+        const params = new URLSearchParams();
+        const servicio = formReserva.querySelector("#servicio").value;
+        const fecha = formReserva.querySelector("#fecha").value;
+        if (servicio) params.set("servicio", servicio);
+        if (fecha) params.set("fecha", fecha);
+        window.location.href = "/reservas?" + params.toString() + "#agenda";
+      })
+    );
+  }
+
   // El aviso de "agregado al carrito" se va solo
   const aviso = document.querySelector("[data-aviso]");
   if (aviso) {

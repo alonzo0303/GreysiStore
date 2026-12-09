@@ -1,5 +1,7 @@
 package com.greysistore.web;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -31,6 +33,13 @@ public class DatosGlobales {
     @ModelAttribute("whatsappContacto")
     public String whatsappContacto() {
         return tienda.enlaceWhatsApp("Hola GreysiStore, tengo una consulta sobre un producto.");
+    }
+
+    /** Ruta de la página actual, para volver a ella después de agregar al carrito. */
+    @ModelAttribute("rutaActual")
+    public String rutaActual(HttpServletRequest request) {
+        String query = request.getQueryString();
+        return request.getRequestURI() + (query == null ? "" : "?" + query);
     }
 
     @ModelAttribute("instagram")

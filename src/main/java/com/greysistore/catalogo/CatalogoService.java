@@ -85,7 +85,7 @@ public class CatalogoService {
                     "Tres pasos para cuidar la piel mientras duermes: gel limpiador, parches para el contorno de ojos y crema nutritiva de noche.",
                     List.of("Gel limpiador 100 ml", "5 pares de parches", "Crema de noche 30 ml"),
                     List.of(),
-                    "rutina-noche", "Mujer aplicando parches de skincare frente al espejo", true, false),
+                    "rutina-noche", "Mujer aplicando parches de skincare frente al espejo", true, true),
             new Producto("set-de-pinceles", "Set de 12 pinceles", Categoria.ACCESORIOS, precio("64.90"),
                     "Pinceles para rostro y ojos con estuche.",
                     "Doce pinceles de cerdas sintéticas suaves: base, polvo, rubor, contorno y ocho para ojos. Vienen en un estuche enrollable.",

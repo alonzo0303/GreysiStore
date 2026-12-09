@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabeza(titulo, descripcion)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titulo}">GreysiStore</title>
+  <meta name="description" th:content="${descripcion}">
+  <meta name="theme-color" content="#faf5f0">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GreysiStore">
+  <meta property="og:title" th:content="${titulo}">
+  <meta property="og:description" th:content="${descripcion}">
+  <meta property="og:image" th:content="@{/img/productos/paleta-tierra-dorada-1280.webp}">
+  <link rel="icon" th:href="@{/img/favicon.svg}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400..700&display=swap">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/tienda.js}" defer></script>
+</head>
+<body>
+
+<!-- Cabecera fija con menú, búsqueda de categorías y carrito -->
+<header th:fragment="cabecera" class="sticky top-0 z-40 border-b border-tinta/5 bg-crema">
+  <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-tinta focus:px-4 focus:py-2 focus:text-white">Saltar al contenido</a>
+  <nav class="envoltura flex h-16 items-center justify-between gap-6 md:h-18" aria-label="Principal">
+    <a th:href="@{/}" class="font-display text-2xl font-semibold tracking-tight whitespace-nowrap" aria-label="GreysiStore, inicio">
+Greysi<span class="text-frambuesa">Store</span></a>
+
+    <ul class="hidden items-center gap-7 whitespace-nowrap text-[15px] font-medium xl:flex">
+      <li><a th:href="@{/catalogo}" class="enlace">Catálogo</a></li>
+      <li th:each="c : ${categorias}" th:if="${c.slug != 'accesorios'}">
+        <a th:href="@{/catalogo(categoria=${c.slug})}" class="enlace" th:text="${c.nombre}">Labiales</a>
+      </li>
+      <li><a th:href="@{/#nosotros}" class="enlace">Nosotros</a></li>
+      <li><a th:href="@{/#contacto}" class="enlace">Contacto</a></li>
+    </ul>
+
+    <div class="flex items-center gap-2">
+      <a th:href="@{/carrito}" class="relative inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-arena"
+         th:aria-label="|Carrito, ${cantidadCarrito} productos|">
+        <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span th:if="${cantidadCarrito > 0}" th:text="${cantidadCarrito}"
+              class="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-frambuesa px-1 text-[11px] font-bold leading-5 text-white tabular-nums">2</span>
+      </a>
+      <button type="button" class="inline-flex size-11 items-center justify-center rounded-full hover:bg-arena xl:hidden"
+              data-menu-boton aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú">
+        <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path data-icono-abrir d="M4 7h16M4 12h16M4 17h16"/><path data-icono-cerrar class="hidden" d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Menú de pantalla completa en el celular -->
+  <div id="menu-movil" class="fixed inset-x-0 top-16 bottom-0 z-40 hidden overflow-y-auto bg-crema xl:hidden" data-menu>
+    <ul class="envoltura flex flex-col py-6 font-display text-3xl">
+      <li><a th:href="@{/catalogo}" class="block border-b border-tinta/10 py-4">Todo el catálogo</a></li>
+      <li th:each="c : ${categorias}">
+        <a th:href="@{/catalogo(categoria=${c.slug})}" class="block border-b border-tinta/10 py-4" th:text="${c.nombre}">Labiales</a>
+      </li>
+      <li><a th:href="@{/#nosotros}" class="block border-b border-tinta/10 py-4" data-menu-cerrar>Nosotros</a></li>
+      <li><a th:href="@{/#contacto}" class="block py-4" data-menu-cerrar>Contacto</a></li>
+    </ul>
+    <div class="envoltura pb-10">
+      <a th:href="${whatsappContacto}" target="_blank" rel="noopener" class="boton-whatsapp w-full">Escríbenos por WhatsApp</a>
+    </div>
+  </div>
+</header>
+
+<!-- Tarjeta de producto reutilizable -->
+<article th:fragment="tarjeta(p)" class="tarjeta group">
+  <a th:href="@{/producto/{slug}(slug=${p.slug})}" class="block overflow-hidden rounded-2xl bg-arena" th:aria-label="${p.nombre}">
+    <img class="tarjeta-foto"
+         th:src="@{/img/productos/{i}-960.webp(i=${p.imagen})}"
+         th:srcset="|@{/img/productos/{i}-500.webp(i=${p.imagen})} 500w, @{/img/productos/{i}-960.webp(i=${p.imagen})} 960w|"
+         sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+         width="480" height="600" th:alt="${p.alt}" loading="lazy" decoding="async">
+  </a>
+  <span th:if="${p.nuevo}" class="absolute left-6 top-6 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-frambuesa shadow-sm">Nuevo</span>
+  <div class="flex flex-1 flex-col gap-1 px-2 pb-1 pt-4">
+    <p class="text-xs font-semibold uppercase tracking-[0.12em] text-tinta-suave" th:text="${p.categoria.nombre}">Labiales</p>
+    <h3 class="font-sans text-base font-semibold leading-snug">
+      <a th:href="@{/producto/{slug}(slug=${p.slug})}" th:text="${p.nombre}" class="after:absolute after:inset-0 after:content-['']">Labial</a>
+    </h3>
+    <div th:if="${p.tieneTonos()}" class="mt-1 flex gap-1.5" aria-hidden="true">
+      <span th:each="t : ${p.tonos}" class="size-3.5 rounded-full ring-1 ring-tinta/10" th:style="|background:${t.hex}|"></span>
+    </div>
+    <div class="mt-auto flex items-center justify-between gap-2 pt-3">
+      <p class="whitespace-nowrap text-base font-bold tabular-nums sm:text-lg" th:text="|S/ ${#numbers.formatDecimal(p.precio, 1, 2, 'POINT')}|">S/ 39.90</p>
+      <form th:action="@{/carrito/agregar}" method="post" class="relative z-10">
+        <input type="hidden" name="slug" th:value="${p.slug}">
+        <input type="hidden" name="volver" th:value="${rutaActual}">
+        <button type="submit" class="inline-flex size-11 items-center justify-center rounded-full bg-tinta text-white transition-[background-color,transform] duration-200 hover:bg-frambuesa active:scale-95"
+                th:aria-label="|Agregar ${p.nombre} al carrito|">
+          <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</article>
+
+<!-- Aviso cuando se agrega un producto -->
+<div th:fragment="aviso" th:if="${agregado}" role="status"
+     class="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md animate-aparecer items-center justify-between gap-4 rounded-2xl bg-tinta px-5 py-4 text-sm text-white shadow-xl sm:bottom-8" data-aviso>
+  <p><span class="font-semibold" th:text="${agregado}">Producto</span> se agregó al carrito.</p>
+  <a th:href="@{/carrito}" class="shrink-0 font-semibold text-frambuesa-clara underline underline-offset-4">Ver carrito</a>
+</div>
+
+<!-- Botón flotante de WhatsApp -->
+<a th:fragment="whatsapp" th:href="${whatsappContacto}" target="_blank" rel="noopener"
+   class="fixed bottom-5 right-5 z-40 inline-flex size-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-lg shadow-tinta/20 transition-transform duration-200 hover:scale-105 active:scale-95"
+   aria-label="Escríbenos por WhatsApp">
+  <svg aria-hidden="true" class="size-7" viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35ZM12.04 21.5h-.01a9.45 9.45 0 0 1-4.82-1.32l-.35-.2-3.58.93.96-3.49-.23-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.22 4.25-9.47 9.48-9.47a9.4 9.4 0 0 1 6.7 2.78 9.4 9.4 0 0 1 2.77 6.7c0 5.22-4.25 9.46-9.47 9.46Zm8.06-17.53A11.33 11.33 0 0 0 12.04.63C5.77.63.66 5.73.66 12.01c0 2 .52 3.96 1.52 5.69L.57 23.6l6.04-1.58a11.36 11.36 0 0 0 5.43 1.38h.01c6.27 0 11.38-5.1 11.38-11.38 0-3.04-1.18-5.9-3.33-8.05Z"/></svg>
+</a>
+
+<!-- Pie de página -->
+<footer th:fragment="pie" class="bg-tinta text-white/80">
+  <div class="envoltura grid gap-10 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div class="max-w-xs">
+      <p class="font-display text-3xl font-semibold text-white">Greysi<span class="text-frambuesa-clara">Store</span></p>
+      <p class="mt-4 text-sm leading-relaxed">Maquillaje, skincare y accesorios. Elige en la web y confirma tu pedido por WhatsApp.</p>
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-white">Tienda</p>
+      <ul class="mt-4 space-y-1 text-sm">
+        <li th:each="c : ${categorias}"><a th:href="@{/catalogo(categoria=${c.slug})}" class="enlace inline-flex min-h-11 items-center" th:text="${c.nombre}">Labiales</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-white">GreysiStore</p>
+      <ul class="mt-4 space-y-1 text-sm">
+        <li><a th:href="@{/#nosotros}" class="enlace inline-flex min-h-11 items-center">Nosotros</a></li>
+        <li><a th:href="@{/#como-comprar}" class="enlace inline-flex min-h-11 items-center">Cómo comprar</a></li>
+        <li><a th:href="@{/carrito}" class="enlace inline-flex min-h-11 items-center">Mi carrito</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-white">Contacto</p>
+      <ul class="mt-4 space-y-1 text-sm">
+        <li><a th:href="${whatsappContacto}" target="_blank" rel="noopener" class="enlace inline-flex min-h-11 items-center">WhatsApp</a></li>
+        <li><a th:href="${instagram}" target="_blank" rel="noopener" class="enlace inline-flex min-h-11 items-center">Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="envoltura flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/55 md:flex-row md:justify-between">
+    <p>© <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span> GreysiStore. Precios en soles (S/).</p>
+    <p>Fotos: Wikimedia Commons, licencias CC0, CC BY y CC BY-SA; autores en el archivo CREDITOS.md del proyecto.</p>
+  </div>
+</footer>
+
+</body>
+</html>

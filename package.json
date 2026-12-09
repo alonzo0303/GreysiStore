@@ -1,0 +1,13 @@
+{
+  "name": "greysistore",
+  "private": true,
+  "description": "Estilos Tailwind CSS de GreysiStore",
+  "scripts": {
+    "css:build": "tailwindcss -i src/main/tailwind/app.css -o src/main/resources/static/css/app.css --minify",
+    "css:watch": "tailwindcss -i src/main/tailwind/app.css -o src/main/resources/static/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

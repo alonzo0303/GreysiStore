@@ -1,0 +1,118 @@
+/*
+  GreysiStore — estilos con Tailwind CSS v4.
+  Compilar: npm run css:build   (genera src/main/resources/static/css/app.css)
+  Mientras editas: npm run css:watch
+*/
+@import "tailwindcss";
+
+@source "../resources/templates";
+@source "../resources/static/js";
+
+@theme {
+  /* Paleta: crema cálida, tinta vino, frambuesa y dorado. */
+  --color-crema: #faf5f0;
+  --color-arena: #f2e7dd;
+  --color-arena-oscura: #e6d5c7;
+  --color-tinta: #2b1b1f;
+  --color-tinta-suave: #5f4a4f;
+  --color-frambuesa: #a51d52;
+  --color-frambuesa-oscura: #85143f;
+  --color-frambuesa-clara: #f7dde6;
+  --color-dorado: #9a6a43;
+  --color-whatsapp: #1f8f4e;
+
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --animate-entrar: entrar 700ms var(--ease-salida) both;
+  --animate-aparecer: aparecer 260ms var(--ease-salida) both;
+
+  @keyframes entrar {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-crema text-tinta font-sans antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display text-balance;
+    font-optical-sizing: auto;
+  }
+  p { @apply text-pretty; }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-frambuesa;
+  }
+  [id] { scroll-margin-top: 5.5rem; }
+}
+
+@utility boton {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold
+    transition-[background-color,color,box-shadow,transform] duration-200 ease-(--ease-salida)
+    active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
+}
+
+@layer components {
+  /* Contenedor con los mismos bordes izquierdo y derecho en todas las secciones. */
+  .envoltura {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+
+  .boton-principal {
+    @apply boton bg-frambuesa text-white shadow-sm hover:bg-frambuesa-oscura hover:shadow-md;
+  }
+  .boton-secundario {
+    @apply boton bg-white text-tinta ring-1 ring-tinta/15 hover:ring-tinta/40;
+  }
+  .boton-whatsapp {
+    @apply boton bg-whatsapp text-white hover:brightness-110;
+  }
+
+  .enlace {
+    @apply bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5
+      transition-[background-size] duration-300 ease-(--ease-salida) hover:bg-[length:100%_1px];
+  }
+
+  .etiqueta {
+    @apply text-xs font-bold uppercase tracking-[0.16em] text-dorado;
+  }
+
+  /* Tarjeta de producto: sube 2px y la foto se acerca un poco dentro de su marco. */
+  .tarjeta {
+    @apply relative flex flex-col rounded-3xl bg-white p-3 ring-1 ring-tinta/5
+      transition-[transform,box-shadow] duration-300 ease-(--ease-salida);
+  }
+  .tarjeta-foto {
+    @apply aspect-[4/5] w-full rounded-2xl object-cover transition-transform duration-500 ease-(--ease-salida);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tarjeta:hover { @apply -translate-y-0.5 shadow-lg shadow-tinta/5; }
+    .tarjeta:hover .tarjeta-foto,
+    .foto-zoom:hover img { transform: scale(1.03); }
+  }
+
+  .campo {
+    @apply min-h-11 rounded-full bg-white px-4 ring-1 ring-tinta/15 focus:ring-frambuesa focus:outline-none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

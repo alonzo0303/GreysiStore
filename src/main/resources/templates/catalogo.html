@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza(${activa != null ? activa.nombre + ' · GreysiStore' : 'Catálogo · GreysiStore'}, ${activa != null ? activa.descripcion : 'Todo el catálogo de GreysiStore: labiales, bases, sombras, skincare y accesorios, con precios en soles.'})}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main id="contenido" class="pb-24">
+  <section class="envoltura pt-12 md:pt-16" aria-labelledby="titulo-catalogo">
+    <nav aria-label="Ruta" class="text-sm text-tinta-suave">
+      <a th:href="@{/}" class="enlace">Inicio</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <span th:text="${activa != null ? activa.nombre : 'Catálogo'}" aria-current="page">Catálogo</span>
+    </nav>
+    <h1 id="titulo-catalogo" class="mt-5 text-5xl font-medium tracking-tight md:text-6xl"
+        th:text="${activa != null ? activa.nombre : 'Todo el catálogo'}">Todo el catálogo</h1>
+    <p class="mt-4 max-w-xl text-lg text-tinta-suave"
+       th:text="${activa != null ? activa.descripcion : 'Labiales, bases, sombras, skincare y accesorios. Precios en soles; envío gratis desde S/ 99.'}">Descripción</p>
+
+    <!-- Filtro por categoría: en el celular se desliza de lado -->
+    <div class="-mx-5 mt-10 overflow-x-auto px-5 sm:mx-0 sm:px-0 [scrollbar-width:none]">
+      <ul class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+        <li>
+          <a th:href="@{/catalogo}"
+             class="inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold transition-colors"
+             th:classappend="${activa == null} ? 'bg-tinta text-white' : 'bg-white ring-1 ring-tinta/10 hover:ring-tinta/30'"
+             th:attr="aria-current=${activa == null ? 'page' : null}">Todos</a>
+        </li>
+        <li th:each="c : ${categorias}">
+          <a th:href="@{/catalogo(categoria=${c.slug})}"
+             class="inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold transition-colors"
+             th:classappend="${activa == c} ? 'bg-tinta text-white' : 'bg-white ring-1 ring-tinta/10 hover:ring-tinta/30'"
+             th:attr="aria-current=${activa == c ? 'page' : null}"
+             th:text="${c.nombre}">Labiales</a>
+        </li>
+      </ul>
+    </div>
+
+    <p class="mt-8 text-sm text-tinta-suave" th:text="|${productos.size()} productos|">15 productos</p>
+    <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+      <th:block th:each="p : ${productos}">
+        <article th:replace="~{fragmentos :: tarjeta(${p})}"></article>
+      </th:block>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<a th:replace="~{fragmentos :: whatsapp}"></a>
+<div th:replace="~{fragmentos :: aviso}"></div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Página no encontrada · GreysiStore', 'La página que buscas no existe en GreysiStore.')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main id="contenido" class="envoltura flex min-h-[70svh] flex-col items-start justify-center py-20">
+  <p class="etiqueta" th:text="${status != null ? 'Error ' + status : 'Error'}">Error 404</p>
+  <h1 class="mt-4 max-w-2xl text-5xl font-medium tracking-tight md:text-6xl"
+      th:text="${status == 404 ? 'No encontramos esa página' : 'Algo salió mal'}">No encontramos esa página</h1>
+  <p class="mt-5 max-w-lg text-lg text-tinta-suave">Puede que el producto ya no esté en el catálogo. Revisa las categorías o vuelve al inicio.</p>
+  <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+    <a th:href="@{/catalogo}" class="boton-principal">Ver el catálogo</a>
+    <a th:href="@{/}" class="boton-secundario">Volver al inicio</a>
+  </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza(${producto.nombre + ' · GreysiStore'}, ${producto.resumen + ' S/ ' + #numbers.formatDecimal(producto.precio, 1, 2, 'POINT') + '.'})}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main id="contenido">
+  <section class="envoltura pb-20 pt-8 md:pt-12" aria-labelledby="titulo-producto">
+    <nav aria-label="Ruta" class="text-sm text-tinta-suave">
+      <a th:href="@{/}" class="enlace">Inicio</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <a th:href="@{/catalogo(categoria=${producto.categoria.slug})}" class="enlace" th:text="${producto.categoria.nombre}">Labiales</a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <span aria-current="page" th:text="${producto.nombre}">Producto</span>
+    </nav>
+
+    <div class="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="lg:sticky lg:top-24 lg:self-start">
+        <div class="overflow-hidden rounded-[2rem] bg-arena">
+          <img th:src="@{/img/productos/{i}-1280.webp(i=${producto.imagen})}"
+               th:srcset="|@{/img/productos/{i}-500.webp(i=${producto.imagen})} 500w, @{/img/productos/{i}-960.webp(i=${producto.imagen})} 960w, @{/img/productos/{i}-1280.webp(i=${producto.imagen})} 1280w|"
+               sizes="(max-width: 1023px) 100vw, 50vw" width="1280" height="1280"
+               th:alt="${producto.alt}" class="aspect-square w-full animate-entrar object-cover" fetchpriority="high">
+        </div>
+      </div>
+
+      <div class="animate-entrar [animation-delay:80ms]">
+        <p class="etiqueta" th:text="${producto.categoria.nombre}">Labiales</p>
+        <h1 id="titulo-producto" class="mt-3 text-4xl font-medium tracking-tight md:text-5xl" th:text="${producto.nombre}">Labial</h1>
+        <p class="mt-4 text-lg text-tinta-suave" th:text="${producto.resumen}">Resumen</p>
+        <p class="mt-6 font-display text-4xl font-semibold tabular-nums" th:text="|S/ ${#numbers.formatDecimal(producto.precio, 1, 2, 'POINT')}|">S/ 39.90</p>
+
+        <form th:action="@{/carrito/agregar}" method="post" class="mt-8 space-y-7 border-t border-tinta/10 pt-8">
+          <input type="hidden" name="slug" th:value="${producto.slug}">
+          <input type="hidden" name="volver" th:value="${rutaActual}">
+
+          <fieldset th:if="${producto.tieneTonos()}">
+            <legend class="text-sm font-semibold">Tono: <span class="font-normal text-tinta-suave" data-tono-elegido th:text="${producto.tonos[0].nombre}">Rojo</span></legend>
+            <div class="mt-3 flex flex-wrap gap-3">
+              <label th:each="t, i : ${producto.tonos}" class="cursor-pointer">
+                <input type="radio" name="tono" class="peer sr-only" th:value="${t.nombre}" th:checked="${i.first}" data-tono>
+                <span class="flex size-12 items-center justify-center rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-crema transition-shadow peer-checked:ring-tinta peer-focus-visible:ring-frambuesa"
+                      th:title="${t.nombre}">
+                  <span class="size-10 rounded-full ring-1 ring-tinta/10" th:style="|background:${t.hex}|"></span>
+                  <span class="sr-only" th:text="${t.nombre}">Rojo</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <div class="flex h-12 items-center justify-between rounded-full bg-white ring-1 ring-tinta/15 sm:w-36" data-contador>
+              <button type="button" class="size-12 rounded-full text-xl transition-colors hover:bg-arena" data-menos aria-label="Quitar uno">−</button>
+              <label class="sr-only" for="cantidad">Cantidad</label>
+              <input id="cantidad" name="cantidad" type="number" min="1" max="20" value="1" inputmode="numeric"
+                     class="w-10 bg-transparent text-center font-semibold tabular-nums [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none">
+              <button type="button" class="size-12 rounded-full text-xl transition-colors hover:bg-arena" data-mas aria-label="Agregar uno">+</button>
+            </div>
+            <button type="submit" class="boton-principal flex-1">Agregar al carrito</button>
+          </div>
+          <a th:href="${consultaWhatsApp}" target="_blank" rel="noopener" class="enlace inline-flex min-h-11 items-center gap-2 font-semibold text-whatsapp">
+            Consultar este producto por WhatsApp
+          </a>
+        </form>
+
+        <div class="mt-8 border-t border-tinta/10 pt-8">
+          <h2 class="font-sans text-base font-semibold">Descripción</h2>
+          <p class="mt-3 leading-relaxed text-tinta-suave" th:text="${producto.descripcion}">Descripción</p>
+          <ul class="mt-6 grid gap-2 sm:grid-cols-2">
+            <li th:each="d : ${producto.detalles}" class="flex items-start gap-2 text-sm">
+              <svg aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-frambuesa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>
+              <span th:text="${d}">Detalle</span>
+            </li>
+          </ul>
+        </div>
+
+        <dl class="mt-8 grid grid-cols-2 gap-4 rounded-3xl bg-arena p-6 text-sm">
+          <div><dt class="font-semibold">Envío</dt><dd class="mt-1 text-tinta-suave">Gratis desde S/ 99</dd></div>
+          <div><dt class="font-semibold">Pago</dt><dd class="mt-1 text-tinta-suave">Yape, Plin o transferencia</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section th:if="${!relacionados.isEmpty()}" class="bg-arena py-20" aria-labelledby="titulo-relacionados">
+    <div class="envoltura">
+      <h2 id="titulo-relacionados" class="text-3xl font-medium tracking-tight md:text-4xl" th:text="|Más de ${producto.categoria.nombre}|">Más de Labiales</h2>
+      <div class="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <th:block th:each="p : ${relacionados}">
+          <article th:replace="~{fragmentos :: tarjeta(${p})}"></article>
+        </th:block>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<a th:replace="~{fragmentos :: whatsapp}"></a>
+<div th:replace="~{fragmentos :: aviso}"></div>
+</body>
+</html>

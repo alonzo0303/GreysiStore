@@ -11,22 +11,31 @@ import org.springframework.web.server.ResponseStatusException;
 import com.greysistore.catalogo.CatalogoService;
 import com.greysistore.catalogo.Categoria;
 import com.greysistore.catalogo.Producto;
+import com.greysistore.reservas.HorarioAtencion;
+import com.greysistore.reservas.ServiciosService;
 
 @Controller
 public class TiendaController {
 
     private final CatalogoService catalogo;
     private final TiendaProperties tienda;
+    private final ServiciosService servicios;
+    private final HorarioAtencion horario;
 
-    public TiendaController(CatalogoService catalogo, TiendaProperties tienda) {
+    public TiendaController(CatalogoService catalogo, TiendaProperties tienda,
+                            ServiciosService servicios, HorarioAtencion horario) {
         this.catalogo = catalogo;
         this.tienda = tienda;
+        this.servicios = servicios;
+        this.horario = horario;
     }
 
     @GetMapping("/")
     public String inicio(Model model) {
         model.addAttribute("destacados", catalogo.destacados());
         model.addAttribute("catalogo", catalogo);
+        model.addAttribute("serviciosPorTipo", servicios.porTipo());
+        model.addAttribute("tablaHorario", horario.tabla());
         return "inicio";
     }
 

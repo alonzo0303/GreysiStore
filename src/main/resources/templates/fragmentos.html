@@ -29,14 +29,16 @@ Greysi<span class="text-frambuesa">Store</span></a>
 
     <ul class="hidden items-center gap-7 whitespace-nowrap text-[15px] font-medium xl:flex">
       <li><a th:href="@{/catalogo}" class="enlace">Catálogo</a></li>
-      <li th:each="c : ${categorias}" th:if="${c.slug != 'accesorios'}">
+      <li th:each="c : ${categorias}" th:if="${c.slug != 'accesorios' and c.slug != 'skincare'}">
         <a th:href="@{/catalogo(categoria=${c.slug})}" class="enlace" th:text="${c.nombre}">Labiales</a>
       </li>
+      <li><a th:href="@{/reservas}" class="enlace">Uñas y cabello</a></li>
       <li><a th:href="@{/#nosotros}" class="enlace">Nosotros</a></li>
       <li><a th:href="@{/#contacto}" class="enlace">Contacto</a></li>
     </ul>
 
     <div class="flex items-center gap-2">
+      <a th:href="@{/reservas}" class="boton-principal hidden min-h-11 px-5 text-sm sm:inline-flex">Reservar cita</a>
       <a th:href="@{/carrito}" class="relative inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-arena"
          th:aria-label="|Carrito, ${cantidadCarrito} productos|">
         <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
@@ -57,6 +59,7 @@ Greysi<span class="text-frambuesa">Store</span></a>
       <li th:each="c : ${categorias}">
         <a th:href="@{/catalogo(categoria=${c.slug})}" class="block border-b border-tinta/10 py-4" th:text="${c.nombre}">Labiales</a>
       </li>
+      <li><a th:href="@{/reservas}" class="block border-b border-tinta/10 py-4 text-frambuesa">Reservar cita de uñas o cabello</a></li>
       <li><a th:href="@{/#nosotros}" class="block border-b border-tinta/10 py-4" data-menu-cerrar>Nosotros</a></li>
       <li><a th:href="@{/#contacto}" class="block py-4" data-menu-cerrar>Contacto</a></li>
     </ul>
@@ -128,6 +131,7 @@ Greysi<span class="text-frambuesa">Store</span></a>
     <div>
       <p class="text-sm font-semibold text-white">GreysiStore</p>
       <ul class="mt-4 space-y-1 text-sm">
+        <li><a th:href="@{/reservas}" class="enlace inline-flex min-h-11 items-center">Reservar cita</a></li>
         <li><a th:href="@{/#nosotros}" class="enlace inline-flex min-h-11 items-center">Nosotros</a></li>
         <li><a th:href="@{/#como-comprar}" class="enlace inline-flex min-h-11 items-center">Cómo comprar</a></li>
         <li><a th:href="@{/carrito}" class="enlace inline-flex min-h-11 items-center">Mi carrito</a></li>

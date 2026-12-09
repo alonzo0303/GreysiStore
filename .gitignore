@@ -36,3 +36,4 @@ build/
 .taste-skill/
 shots/
 node_modules/
+.claude/

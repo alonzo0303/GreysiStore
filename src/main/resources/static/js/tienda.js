@@ -27,7 +27,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-contador]").forEach((caja) => {
     const campo = caja.querySelector("input");
     const cambiar = (paso) => {
-      const valor = Math.min(20, Math.max(1, (parseInt(campo.value, 10) || 1) + paso));
+      const maximo = parseInt(campo.max, 10) || 20;
+      const valor = Math.min(maximo, Math.max(1, (parseInt(campo.value, 10) || 1) + paso));
       campo.value = valor;
     };
     caja.querySelector("[data-menos]").addEventListener("click", () => cambiar(-1));
@@ -39,19 +40,97 @@ document.addEventListener("DOMContentLoaded", () => {
     select.addEventListener("change", () => select.form.submit())
   );
 
-  // Reservas: al cambiar servicio o fecha, se recargan las horas libres
+  // Reservas: al cambiar servicio o día se actualizan días, horas y resumen
+  // sin recargar, así la página no se mueve ni se borran el nombre y el celular.
   const formReserva = document.querySelector("[data-reserva]");
   if (formReserva) {
-    formReserva.querySelectorAll("[data-recargar]").forEach((campo) =>
-      campo.addEventListener("change", () => {
-        const params = new URLSearchParams();
-        const servicio = formReserva.querySelector("#servicio").value;
-        const fecha = formReserva.querySelector("#fecha").value;
-        if (servicio) params.set("servicio", servicio);
-        if (fecha) params.set("fecha", fecha);
-        window.location.href = "/reservas?" + params.toString() + "#agenda";
-      })
-    );
+    const campoServicio = formReserva.querySelector("#servicio");
+    const campoFecha = formReserva.querySelector("#fecha");
+    let pedido = 0;
+
+    const actualizarAgenda = async () => {
+      const params = new URLSearchParams();
+      if (campoServicio.value) params.set("servicio", campoServicio.value);
+      if (campoFecha.value) params.set("fecha", campoFecha.value);
+      const url = "/reservas?" + params.toString();
+      const esteP = ++pedido;
+      formReserva.setAttribute("aria-busy", "true");
+      try {
+        const resp = await fetch(url, { headers: { Accept: "text/html" } });
+        if (!resp.ok) throw new Error(resp.status);
+        const html = await resp.text();
+        if (esteP !== pedido) return; // llegó una respuesta más nueva
+        const nuevo = new DOMParser().parseFromString(html, "text/html");
+        const y = window.scrollY; // la vista se queda donde está
+        ["dias", "aviso-fecha", "horas", "resumen"].forEach((parte) => {
+          const actual = formReserva.querySelector(`[data-parte="${parte}"]`);
+          const reemplazo = nuevo.querySelector(`[data-parte="${parte}"]`);
+          if (actual && reemplazo) actual.replaceWith(reemplazo);
+        });
+        window.scrollTo({ top: y, behavior: "instant" });
+        history.replaceState(null, "", url + "#agenda");
+      } catch {
+        window.location.href = url + "#agenda"; // si falla, recarga normal
+      } finally {
+        if (esteP === pedido) formReserva.removeAttribute("aria-busy");
+      }
+    };
+
+    campoServicio.addEventListener("change", actualizarAgenda);
+    campoFecha.addEventListener("change", actualizarAgenda);
+    formReserva.addEventListener("click", (e) => {
+      const dia = e.target.closest("a[data-fecha]");
+      if (!dia) return;
+      e.preventDefault();
+      campoFecha.value = dia.dataset.fecha;
+      actualizarAgenda();
+    });
+  }
+
+  // Panel: botones que piden confirmación antes de enviar (p. ej. sacar un producto)
+  document.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (form.matches("form[data-confirmar]:not([data-sin-recargar])") && !window.confirm(form.dataset.confirmar)) {
+      e.preventDefault();
+    }
+  });
+
+  // Panel: vista previa de la foto elegida antes de guardar
+  const campoFoto = document.querySelector("[data-foto]");
+  if (campoFoto) {
+    campoFoto.addEventListener("change", () => {
+      const archivo = campoFoto.files[0];
+      const vista = document.querySelector("[data-vista-foto]");
+      if (!archivo || !vista) return;
+      vista.src = URL.createObjectURL(archivo);
+      vista.classList.remove("hidden");
+      document.querySelector("[data-sin-foto]")?.remove();
+    });
+  }
+
+  // Panel de citas: confirmar o cancelar sin recargar ni volver arriba
+  const panel = document.querySelector("[data-panel]");
+  if (panel) {
+    panel.addEventListener("submit", async (e) => {
+      const form = e.target.closest("form[data-sin-recargar]");
+      if (!form) return;
+      e.preventDefault();
+      if (form.dataset.confirmar && !window.confirm(form.dataset.confirmar)) return;
+      const boton = form.querySelector("button");
+      if (boton) boton.disabled = true;
+      try {
+        const resp = await fetch(form.action, { method: "POST", body: new FormData(form) });
+        if (!resp.ok) throw new Error(resp.status);
+        const nuevo = new DOMParser().parseFromString(await resp.text(), "text/html");
+        const contenido = nuevo.querySelector("[data-panel]");
+        if (!contenido) throw new Error("sin panel");
+        const y = window.scrollY;
+        panel.replaceChildren(...contenido.childNodes);
+        window.scrollTo({ top: y, behavior: "instant" });
+      } catch {
+        form.submit();
+      }
+    });
   }
 
   // Agregar al carrito sin recargar: la página se queda donde está
@@ -71,6 +150,17 @@ document.addEventListener("DOMContentLoaded", () => {
     enlace.className = "shrink-0 font-semibold text-frambuesa-clara underline underline-offset-4";
     enlace.textContent = "Ver carrito";
     aviso.append(texto, enlace);
+    document.body.append(aviso);
+    ocultarAviso(aviso);
+  };
+
+  const mostrarError = (mensaje) => {
+    document.querySelectorAll("[data-aviso]").forEach((a) => a.remove());
+    const aviso = document.createElement("div");
+    aviso.setAttribute("role", "alert");
+    aviso.dataset.aviso = "";
+    aviso.className = "fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md animate-aparecer items-center gap-4 rounded-2xl bg-frambuesa px-5 py-4 text-sm font-semibold text-white shadow-xl sm:bottom-8";
+    aviso.textContent = mensaje;
     document.body.append(aviso);
     ocultarAviso(aviso);
   };
@@ -97,6 +187,11 @@ document.addEventListener("DOMContentLoaded", () => {
         body: new FormData(form),
         headers: { Accept: "application/json" },
       });
+      if (resp.status === 409) {
+        const datos = await resp.json();
+        mostrarError(datos.error);
+        return;
+      }
       if (!resp.ok) throw new Error(resp.status);
       const datos = await resp.json();
       actualizarContador(datos.cantidadCarrito);

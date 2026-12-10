@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.greysistore.catalogo.CatalogoService;
 import com.greysistore.catalogo.Categoria;
 import com.greysistore.catalogo.Producto;
+import com.greysistore.inventario.InventarioService;
 import com.greysistore.reservas.HorarioAtencion;
 import com.greysistore.reservas.ServiciosService;
 
@@ -21,9 +22,11 @@ public class TiendaController {
     private final TiendaProperties tienda;
     private final ServiciosService servicios;
     private final HorarioAtencion horario;
+    private final InventarioService inventario;
 
     public TiendaController(CatalogoService catalogo, TiendaProperties tienda,
-                            ServiciosService servicios, HorarioAtencion horario) {
+                            ServiciosService servicios, HorarioAtencion horario, InventarioService inventario) {
+        this.inventario = inventario;
         this.catalogo = catalogo;
         this.tienda = tienda;
         this.servicios = servicios;
@@ -53,6 +56,7 @@ public class TiendaController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
         model.addAttribute("producto", producto);
         model.addAttribute("relacionados", catalogo.relacionados(producto, 3));
+        model.addAttribute("maxCantidad", Math.max(1, Math.min(20, inventario.stock(producto.slug()))));
         model.addAttribute("consultaWhatsApp",
                 tienda.enlaceWhatsApp("Hola GreysiStore, quiero consultar por: " + producto.nombre()));
         return "producto";

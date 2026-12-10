@@ -1,19 +1,25 @@
 package com.greysistore.catalogo;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.greysistore.reservas.HorarioAtencion;
 
 /**
- * Catálogo en memoria. Para conectar una base de datos más adelante basta con
- * reemplazar esta clase por un repositorio JPA con los mismos métodos.
+ * Catálogo de la tienda, guardado en la base de datos. La primera vez se llena con
+ * los productos de {@link #SEMILLA}; después se manejan desde el panel.
  */
 @Service
 public class CatalogoService {
 
-    private final List<Producto> productos = List.of(
+    /** Productos iniciales: se guardan solo si la tabla de productos está vacía. */
+    static final List<Producto> SEMILLA = List.of(
             new Producto("labial-mate-rojo-lima", "Labial mate Rojo Lima", Categoria.LABIALES, precio("39.90"),
                     "Rojo intenso de acabado mate que no se corre.",
                     "Un rojo clásico con fórmula mate de larga duración. Se desliza suave, no reseca y mantiene el color hasta 8 horas. El estuche dorado entra en cualquier cartera.",
@@ -105,34 +111,57 @@ public class CatalogoService {
                     List.of(),
                     "esmalte-glitter", "Frasco de esmalte con glitter azul", false, false));
 
+    /** Stock de ejemplo para arrancar; se cambia desde el panel. */
+    private static final Map<String, Integer> STOCK_INICIAL = Map.of(
+            "labial-mate-rojo-lima", 18, "labial-cremoso-nude-canela", 4, "base-liquida-cobertura-media", 9,
+            "paleta-25-tonos", 2, "mascara-de-pestanas", 0, "crema-hidratante-facial", 12);
+
+    private final ProductoRepository repo;
+
+    public CatalogoService(ProductoRepository repo) {
+        this.repo = repo;
+    }
+
     private static BigDecimal precio(String valor) {
         return new BigDecimal(valor);
     }
 
+    @Transactional
+    public void sembrarSiEstaVacio() {
+        if (repo.count() > 0) return;
+        LocalDateTime ahora = LocalDateTime.now(HorarioAtencion.ZONA);
+        for (Producto p : SEMILLA) {
+            repo.save(ProductoEntidad.desde(p, STOCK_INICIAL.getOrDefault(p.slug(), 10), 5, 20, ahora));
+        }
+    }
+
+    @Transactional(readOnly = true)
     public List<Producto> todos() {
-        return productos;
+        return repo.findByActivoTrueOrderByIdAsc().stream().map(ProductoEntidad::aProducto).toList();
     }
 
     public List<Producto> porCategoria(Categoria categoria) {
-        return productos.stream().filter(p -> p.categoria() == categoria).toList();
+        return todos().stream().filter(p -> p.categoria() == categoria).toList();
     }
 
     public List<Producto> destacados() {
-        return productos.stream().filter(Producto::destacado).toList();
+        return todos().stream().filter(Producto::destacado).toList();
     }
 
+    @Transactional(readOnly = true)
     public Optional<Producto> buscar(String slug) {
-        return productos.stream().filter(p -> p.slug().equals(slug)).findFirst();
+        if (slug == null) return Optional.empty();
+        return repo.findBySlugAndActivoTrue(slug).map(ProductoEntidad::aProducto);
     }
 
     public List<Producto> relacionados(Producto producto, int cantidad) {
-        return productos.stream()
+        return todos().stream()
                 .filter(p -> p.categoria() == producto.categoria() && !p.slug().equals(producto.slug()))
                 .limit(cantidad)
                 .toList();
     }
 
     public long contar(Categoria categoria) {
-        return productos.stream().filter(p -> p.categoria() == categoria).count();
+        return porCategoria(categoria).size();
     }
 }

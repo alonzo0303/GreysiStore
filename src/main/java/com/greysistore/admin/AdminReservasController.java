@@ -37,6 +37,7 @@ public class AdminReservasController {
         }
         model.addAttribute("porDia", porDia);
         model.addAttribute("hoy", HorarioAtencion.fechaLarga(LocalDate.now(HorarioAtencion.ZONA)));
+        model.addAttribute("seccion", "citas");
         return "admin-reservas";
     }
 

@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.greysistore.carrito.Carrito;
 import com.greysistore.catalogo.Categoria;
+import com.greysistore.inventario.InventarioService;
 
 /** Lo que necesitan todas las páginas: categorías del menú, carrito y contacto. */
 @ControllerAdvice
@@ -14,10 +15,18 @@ public class DatosGlobales {
 
     private final Carrito carrito;
     private final TiendaProperties tienda;
+    private final InventarioService inventario;
 
-    public DatosGlobales(Carrito carrito, TiendaProperties tienda) {
+    public DatosGlobales(Carrito carrito, TiendaProperties tienda, InventarioService inventario) {
         this.carrito = carrito;
         this.tienda = tienda;
+        this.inventario = inventario;
+    }
+
+    /** Unidades disponibles por producto, para marcar agotados en la tienda. */
+    @ModelAttribute("stock")
+    public java.util.Map<String, Integer> stock() {
+        return inventario.stockPorProducto();
     }
 
     @ModelAttribute("categorias")

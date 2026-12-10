@@ -17,8 +17,8 @@
     <div class="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-16">
       <div class="lg:sticky lg:top-24 lg:self-start">
         <div class="overflow-hidden rounded-[2rem] bg-arena">
-          <img th:src="@{/img/productos/{i}-1280.webp(i=${producto.imagen})}"
-               th:srcset="|@{/img/productos/{i}-500.webp(i=${producto.imagen})} 500w, @{/img/productos/{i}-960.webp(i=${producto.imagen})} 960w, @{/img/productos/{i}-1280.webp(i=${producto.imagen})} 1280w|"
+          <img th:src="@{${producto.foto(1280)}}"
+               th:srcset="${producto.fotoSubida} ? null : |@{${producto.foto(500)}} 500w, @{${producto.foto(960)}} 960w, @{${producto.foto(1280)}} 1280w|"
                sizes="(max-width: 1023px) 100vw, 50vw" width="1280" height="1280"
                th:alt="${producto.alt}" class="aspect-square w-full animate-entrar object-cover" fetchpriority="high">
         </div>
@@ -28,7 +28,12 @@
         <p class="etiqueta" th:text="${producto.categoria.nombre}">Labiales</p>
         <h1 id="titulo-producto" class="mt-3 text-4xl font-medium tracking-tight md:text-5xl" th:text="${producto.nombre}">Labial</h1>
         <p class="mt-4 text-lg text-tinta-suave" th:text="${producto.resumen}">Resumen</p>
-        <p class="mt-6 font-display text-4xl font-semibold tabular-nums" th:text="|S/ ${#numbers.formatDecimal(producto.precio, 1, 2, 'POINT')}|">S/ 39.90</p>
+        <div class="mt-6 flex flex-wrap items-center gap-4" th:with="unidades=${stock[producto.slug] ?: 0}">
+          <p class="font-display text-4xl font-semibold tabular-nums" th:text="|S/ ${#numbers.formatDecimal(producto.precio, 1, 2, 'POINT')}|">S/ 39.90</p>
+          <span th:if="${unidades == 0}" class="rounded-full bg-tinta px-3 py-1 text-sm font-bold text-white">Agotado</span>
+          <span th:if="${unidades > 0 and unidades <= 5}" class="rounded-full bg-frambuesa-clara px-3 py-1 text-sm font-bold text-frambuesa" th:text="${unidades == 1} ? '¡Queda 1!' : |Quedan ${unidades}|">Quedan 3</span>
+          <span th:if="${unidades > 5}" class="rounded-full bg-whatsapp/10 px-3 py-1 text-sm font-semibold text-whatsapp">En stock</span>
+        </div>
 
         <form th:action="@{/carrito/agregar}" method="post" class="mt-8 space-y-7 border-t border-tinta/10 pt-8">
           <input type="hidden" name="slug" th:value="${producto.slug}">
@@ -52,11 +57,12 @@
             <div class="flex h-12 items-center justify-between rounded-full bg-white ring-1 ring-tinta/15 sm:w-36" data-contador>
               <button type="button" class="size-12 rounded-full text-xl transition-colors hover:bg-arena" data-menos aria-label="Quitar uno">−</button>
               <label class="sr-only" for="cantidad">Cantidad</label>
-              <input id="cantidad" name="cantidad" type="number" min="1" max="20" value="1" inputmode="numeric"
+              <input id="cantidad" name="cantidad" type="number" min="1" th:max="${maxCantidad}" value="1" inputmode="numeric"
                      class="w-10 bg-transparent text-center font-semibold tabular-nums [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none">
               <button type="button" class="size-12 rounded-full text-xl transition-colors hover:bg-arena" data-mas aria-label="Agregar uno">+</button>
             </div>
-            <button type="submit" class="boton-principal flex-1">Agregar al carrito</button>
+            <button type="submit" class="boton-principal flex-1" th:disabled="${(stock[producto.slug] ?: 0) == 0}"
+                    th:text="${(stock[producto.slug] ?: 0) == 0} ? 'Agotado' : 'Agregar al carrito'">Agregar al carrito</button>
           </div>
           <a th:href="${consultaWhatsApp}" target="_blank" rel="noopener" class="enlace inline-flex min-h-11 items-center gap-2 font-semibold text-whatsapp">
             Consultar este producto por WhatsApp

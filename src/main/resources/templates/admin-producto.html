@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza(${productoId} ? 'Editar producto · Panel GreysiStore' : 'Agregar producto · Panel GreysiStore', 'Panel interno de productos.')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main id="contenido" class="envoltura min-h-[70svh] pb-24 pt-12 md:pt-16">
+  <nav th:replace="~{fragmentos :: panelNav}"></nav>
+  <a th:href="@{/admin/inventario}" class="enlace mt-8 inline-flex min-h-11 items-center text-sm font-semibold">← Volver al inventario</a>
+  <h1 class="mt-2 text-5xl font-medium tracking-tight md:text-6xl" th:text="${productoId} ? ${form.nombre} : 'Agregar producto'">Agregar producto</h1>
+
+  <form th:action="${productoId} ? @{/admin/productos/{id}(id=${productoId})} : @{/admin/productos/nuevo}"
+        th:object="${form}" method="post" enctype="multipart/form-data" novalidate
+        class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+
+    <div class="space-y-6">
+      <div>
+        <label for="nombre" class="font-semibold">Nombre</label>
+        <input id="nombre" th:field="*{nombre}" maxlength="80" class="campo mt-2 w-full rounded-2xl" placeholder="Labial mate Rosa Viejo">
+        <p th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label for="categoria" class="font-semibold">Categoría</label>
+          <select id="categoria" th:field="*{categoria}" class="campo mt-2 w-full rounded-2xl">
+            <option value="">Elige una</option>
+            <option th:each="c : ${categoriasProducto}" th:value="${c}" th:text="${c.nombre}">Labiales</option>
+          </select>
+          <p th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+        </div>
+        <div>
+          <label for="precio" class="font-semibold">Precio (S/)</label>
+          <input id="precio" th:field="*{precio}" type="number" step="0.10" min="0" inputmode="decimal" class="campo mt-2 w-full rounded-2xl tabular-nums" placeholder="29.90">
+          <p th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+        </div>
+      </div>
+
+      <div>
+        <label for="resumen" class="font-semibold">Frase corta</label>
+        <p class="text-sm text-tinta-suave">Sale debajo del nombre en la tienda.</p>
+        <input id="resumen" th:field="*{resumen}" maxlength="160" class="campo mt-2 w-full rounded-2xl" placeholder="Acabado mate que dura todo el día.">
+        <p th:if="${#fields.hasErrors('resumen')}" th:errors="*{resumen}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+      </div>
+
+      <div>
+        <label for="descripcion" class="font-semibold">Descripción</label>
+        <textarea id="descripcion" th:field="*{descripcion}" rows="4" maxlength="2000" class="campo mt-2 w-full rounded-2xl py-3"></textarea>
+        <p th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label for="detalles" class="font-semibold">Detalles <span class="font-normal text-tinta-suave">(opcional)</span></label>
+          <p class="text-sm text-tinta-suave">Uno por línea.</p>
+          <textarea id="detalles" th:field="*{detalles}" rows="4" class="campo mt-2 w-full rounded-2xl py-3" placeholder="Contenido: 3.5 g&#10;Larga duración"></textarea>
+          <p th:if="${#fields.hasErrors('detalles')}" th:errors="*{detalles}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+        </div>
+        <div>
+          <label for="tonos" class="font-semibold">Tonos <span class="font-normal text-tinta-suave">(opcional)</span></label>
+          <p class="text-sm text-tinta-suave">Uno por línea: nombre|color.</p>
+          <textarea id="tonos" th:field="*{tonos}" rows="4" class="campo mt-2 w-full rounded-2xl py-3 font-mono text-sm" placeholder="Rojo Lima|#a3172f&#10;Nude Canela|#b07a5a"></textarea>
+          <p th:if="${#fields.hasErrors('tonos')}" th:errors="*{tonos}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend class="font-semibold">Stock</legend>
+        <p class="text-sm text-tinta-suave">Cuando el stock llegue al mínimo, el inventario te dirá cuántas comprar para llegar al ideal.</p>
+        <div class="mt-2 grid grid-cols-3 gap-3">
+          <label class="text-sm text-tinta-suave">Unidades
+            <input type="number" th:field="*{stock}" min="0" class="campo mt-1 w-full rounded-2xl tabular-nums text-tinta"></label>
+          <label class="text-sm text-tinta-suave">Mínimo
+            <input type="number" th:field="*{minimo}" min="0" class="campo mt-1 w-full rounded-2xl tabular-nums text-tinta"></label>
+          <label class="text-sm text-tinta-suave">Ideal
+            <input type="number" th:field="*{ideal}" min="0" class="campo mt-1 w-full rounded-2xl tabular-nums text-tinta"></label>
+        </div>
+        <p th:if="${#fields.hasErrors('stock') or #fields.hasErrors('minimo') or #fields.hasErrors('ideal')}" class="mt-2 text-sm font-semibold text-frambuesa">Revisa los números: no pueden ser negativos.</p>
+      </fieldset>
+
+      <div class="flex flex-wrap gap-6">
+        <label class="inline-flex min-h-11 items-center gap-3"><input type="checkbox" th:field="*{nuevo}" class="size-5 accent-frambuesa"> Marcar como nuevo</label>
+        <label class="inline-flex min-h-11 items-center gap-3"><input type="checkbox" th:field="*{destacado}" class="size-5 accent-frambuesa"> Mostrar en el inicio</label>
+      </div>
+    </div>
+
+    <!-- Foto -->
+    <aside class="lg:sticky lg:top-24 lg:self-start">
+      <p class="font-semibold">Foto</p>
+      <div class="mt-2 overflow-hidden rounded-3xl bg-arena">
+        <img data-vista-foto th:src="${producto} ? @{${producto.foto(960)}} : null" th:classappend="${producto} ? '' : 'hidden'"
+             alt="" class="aspect-[4/5] w-full object-cover">
+        <p data-sin-foto th:unless="${producto}" class="flex aspect-[4/5] items-center justify-center p-6 text-center text-tinta-suave">Todavía no hay foto</p>
+      </div>
+      <label for="foto" class="boton-secundario mt-4 w-full cursor-pointer" th:text="${producto} ? 'Cambiar foto' : 'Elegir foto'">Elegir foto</label>
+      <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" data-foto>
+      <p class="mt-2 text-sm text-tinta-suave">JPG, PNG o WEBP, hasta 5 MB. Mejor vertical y con buena luz.</p>
+      <p th:if="${errorFoto}" th:text="${errorFoto}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+
+      <button type="submit" class="boton-principal mt-8 w-full" th:text="${productoId} ? 'Guardar cambios' : 'Agregar a la tienda'">Agregar a la tienda</button>
+    </aside>
+  </form>
+
+  <form th:if="${productoId}" th:action="@{/admin/productos/{id}/sacar(id=${productoId})}" method="post"
+        class="mt-16 max-w-xl rounded-3xl bg-white p-6 ring-1 ring-tinta/5"
+        data-confirmar="¿Sacar este producto de la tienda? Ya no se podrá comprar.">
+    <h2 class="font-sans text-lg font-semibold">Sacar de la tienda</h2>
+    <p class="mt-1 text-tinta-suave">El producto deja de verse en la web. Los pedidos anteriores lo siguen mostrando.</p>
+    <button type="submit" class="boton-secundario mt-4 text-frambuesa">Sacar producto</button>
+  </form>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

@@ -70,15 +70,16 @@ Greysi<span class="text-frambuesa">Store</span></a>
 </header>
 
 <!-- Tarjeta de producto reutilizable -->
-<article th:fragment="tarjeta(p)" class="tarjeta group">
+<article th:fragment="tarjeta(p)" class="tarjeta group" th:with="unidades=${stock[p.slug] ?: 0}">
   <a th:href="@{/producto/{slug}(slug=${p.slug})}" class="block overflow-hidden rounded-2xl bg-arena" th:aria-label="${p.nombre}">
     <img class="tarjeta-foto"
-         th:src="@{/img/productos/{i}-960.webp(i=${p.imagen})}"
-         th:srcset="|@{/img/productos/{i}-500.webp(i=${p.imagen})} 500w, @{/img/productos/{i}-960.webp(i=${p.imagen})} 960w|"
+         th:src="@{${p.foto(960)}}"
+         th:srcset="${p.fotoSubida} ? null : |@{${p.foto(500)}} 500w, @{${p.foto(960)}} 960w|"
          sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
          width="480" height="600" th:alt="${p.alt}" loading="lazy" decoding="async">
   </a>
-  <span th:if="${p.nuevo}" class="absolute left-6 top-6 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-frambuesa shadow-sm">Nuevo</span>
+  <span th:if="${unidades == 0}" class="absolute left-6 top-6 rounded-full bg-tinta/90 px-3 py-1 text-xs font-bold text-white shadow-sm">Agotado</span>
+  <span th:if="${p.nuevo and unidades > 0}" class="absolute left-6 top-6 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-frambuesa shadow-sm">Nuevo</span>
   <div class="flex flex-1 flex-col gap-1 px-2 pb-1 pt-4">
     <p class="text-xs font-semibold uppercase tracking-[0.12em] text-tinta-suave" th:text="${p.categoria.nombre}">Labiales</p>
     <h3 class="font-sans text-base font-semibold leading-snug">
@@ -92,8 +93,9 @@ Greysi<span class="text-frambuesa">Store</span></a>
       <form th:action="@{/carrito/agregar}" method="post" class="relative z-10">
         <input type="hidden" name="slug" th:value="${p.slug}">
         <input type="hidden" name="volver" th:value="${rutaActual}">
-        <button type="submit" class="inline-flex size-11 items-center justify-center rounded-full bg-tinta text-white transition-[background-color,transform] duration-200 hover:bg-frambuesa active:scale-95"
-                th:aria-label="|Agregar ${p.nombre} al carrito|">
+        <button type="submit" class="inline-flex size-11 items-center justify-center rounded-full bg-tinta text-white transition-[background-color,transform] duration-200 hover:bg-frambuesa active:scale-95 disabled:cursor-not-allowed disabled:bg-tinta/20"
+                th:disabled="${unidades == 0}"
+                th:aria-label="${unidades == 0} ? |${p.nombre} está agotado| : |Agregar ${p.nombre} al carrito|">
           <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
       </form>
@@ -101,11 +103,30 @@ Greysi<span class="text-frambuesa">Store</span></a>
   </div>
 </article>
 
+<!-- Pestañas del panel interno -->
+<nav th:fragment="panelNav" aria-label="Panel" class="flex flex-wrap gap-2">
+  <a th:href="@{/admin/reservas}" class="inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold transition-colors"
+     th:classappend="${seccion == 'citas'} ? 'bg-tinta text-white' : 'bg-white ring-1 ring-tinta/10 hover:ring-tinta/30'"
+     th:attr="aria-current=${seccion == 'citas' ? 'page' : null}">Citas</a>
+  <a th:href="@{/admin/pedidos}" class="inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold transition-colors"
+     th:classappend="${seccion == 'pedidos'} ? 'bg-tinta text-white' : 'bg-white ring-1 ring-tinta/10 hover:ring-tinta/30'"
+     th:attr="aria-current=${seccion == 'pedidos' ? 'page' : null}">Pedidos</a>
+  <a th:href="@{/admin/inventario}" class="inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold transition-colors"
+     th:classappend="${seccion == 'inventario'} ? 'bg-tinta text-white' : 'bg-white ring-1 ring-tinta/10 hover:ring-tinta/30'"
+     th:attr="aria-current=${seccion == 'inventario' ? 'page' : null}">Inventario</a>
+</nav>
+
 <!-- Aviso cuando se agrega un producto -->
-<div th:fragment="aviso" th:if="${agregado}" role="status"
+<div th:fragment="aviso" th:remove="tag">
+<div th:if="${sinStock}" role="alert"
+     class="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md animate-aparecer items-center gap-4 rounded-2xl bg-frambuesa px-5 py-4 text-sm font-semibold text-white shadow-xl sm:bottom-8" data-aviso>
+  <p th:text="${sinStock}">No queda más stock.</p>
+</div>
+<div th:if="${agregado}" role="status"
      class="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md animate-aparecer items-center justify-between gap-4 rounded-2xl bg-tinta px-5 py-4 text-sm text-white shadow-xl sm:bottom-8" data-aviso>
   <p><span class="font-semibold" th:text="${agregado}">Producto</span> se agregó al carrito.</p>
   <a th:href="@{/carrito}" class="shrink-0 font-semibold text-frambuesa-clara underline underline-offset-4">Ver carrito</a>
+</div>
 </div>
 
 <!-- Botón flotante de WhatsApp -->

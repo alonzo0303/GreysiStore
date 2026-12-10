@@ -50,6 +50,14 @@ public class Carrito implements Serializable {
         }
     }
 
+    /** Unidades de un producto ya en el carrito, sumando todos sus tonos. */
+    public int unidadesDe(String slug) {
+        return items.values().stream()
+                .filter(i -> i.getProducto().slug().equals(slug))
+                .mapToInt(ItemCarrito::getCantidad)
+                .sum();
+    }
+
     public void quitar(String clave) {
         items.remove(clave);
     }
@@ -88,8 +96,10 @@ public class Carrito implements Serializable {
     }
 
     /** Enlace de WhatsApp con el pedido ya escrito, listo para enviar a la tienda. */
-    public String enlaceWhatsApp(String numero) {
-        StringBuilder texto = new StringBuilder("Hola GreysiStore, quiero hacer este pedido:\n\n");
+    public String enlaceWhatsApp(String numero, Long numeroPedido) {
+        StringBuilder texto = new StringBuilder("Hola GreysiStore, quiero hacer este pedido");
+        if (numeroPedido != null) texto.append(" (N° ").append(numeroPedido).append(")");
+        texto.append(":\n\n");
         for (ItemCarrito item : items.values()) {
             texto.append("• ").append(item.getCantidad()).append(" x ").append(item.getProducto().nombre());
             if (item.getTono() != null) texto.append(" (tono ").append(item.getTono().nombre()).append(")");

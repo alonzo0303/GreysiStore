@@ -18,7 +18,7 @@
     <ul class="divide-y divide-tinta/10 rounded-3xl bg-white px-4 ring-1 ring-tinta/5 sm:px-6">
       <li th:each="item : ${carrito.items}" class="flex gap-4 py-5">
         <a th:href="@{/producto/{s}(s=${item.producto.slug})}" class="shrink-0 overflow-hidden rounded-2xl bg-arena">
-          <img th:src="@{/img/productos/{i}-500.webp(i=${item.producto.imagen})}" th:alt="${item.producto.alt}" width="96" height="96" class="size-20 object-cover sm:size-24">
+          <img th:src="@{${item.producto.foto(500)}}" th:alt="${item.producto.alt}" width="96" height="96" class="size-20 object-cover sm:size-24">
         </a>
         <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div class="min-w-0">
@@ -54,8 +54,10 @@
       <p th:unless="${carrito.envioGratis}" class="mt-4 rounded-2xl bg-white px-4 py-3 text-sm">
         Te faltan <strong class="tabular-nums" th:text="|S/ ${#numbers.formatDecimal(carrito.faltaParaEnvioGratis, 1, 2, 'POINT')}|">S/ 10.00</strong> para el envío gratis.
       </p>
-      <a th:href="${pedidoWhatsApp}" target="_blank" rel="noopener" class="boton-whatsapp mt-6 w-full">Enviar pedido por WhatsApp</a>
-      <p class="mt-3 text-center text-xs text-tinta-suave">Se abre WhatsApp con tu pedido escrito. Confirmamos stock y forma de pago.</p>
+      <form th:action="@{/carrito/pedir}" method="post" class="mt-6">
+        <button type="submit" class="boton-whatsapp w-full">Hacer pedido</button>
+      </form>
+      <p class="mt-3 text-center text-xs text-tinta-suave">Separamos tus productos y te llevamos a WhatsApp con el pedido escrito para coordinar pago y entrega.</p>
       <div class="mt-6 flex items-center justify-between text-sm">
         <a th:href="@{/catalogo}" class="enlace inline-flex min-h-11 items-center font-semibold">Seguir comprando</a>
         <form th:action="@{/carrito/vaciar}" method="post">
@@ -68,5 +70,6 @@
 
 <footer th:replace="~{fragmentos :: pie}"></footer>
 <a th:replace="~{fragmentos :: whatsapp}"></a>
+<div th:replace="~{fragmentos :: aviso}"></div>
 </body>
 </html>

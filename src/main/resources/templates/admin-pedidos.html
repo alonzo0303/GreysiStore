@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Pedidos · Panel GreysiStore', 'Panel interno de pedidos.')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main id="contenido" class="envoltura min-h-[70svh] pb-24 pt-12 md:pt-16" data-panel>
+  <nav th:replace="~{fragmentos :: panelNav}"></nav>
+  <h1 class="mt-8 text-5xl font-medium tracking-tight md:text-6xl">Pedidos</h1>
+  <p class="mt-3 max-w-2xl text-tinta-suave">
+    Cada pedido de la web descuenta su stock. Si no se concreta, cancélalo y las unidades vuelven al inventario.
+    <span th:if="${pendientes > 0}" class="font-semibold text-tinta" th:text="|Por entregar: ${pendientes}.|">Por entregar: 2.</span>
+  </p>
+
+  <p th:if="${pedidos.isEmpty()}" class="mt-10 max-w-lg rounded-3xl bg-white p-8 text-lg ring-1 ring-tinta/5">Todavía no hay pedidos.</p>
+
+  <ul class="mt-10 space-y-3">
+    <li th:each="p : ${pedidos}" class="flex flex-col gap-4 rounded-3xl bg-white p-5 ring-1 ring-tinta/5 sm:flex-row sm:items-start sm:justify-between sm:p-6"
+        th:classappend="${p.estado.name() == 'CANCELADO'} ? 'opacity-60'">
+      <div class="min-w-0">
+        <p class="flex flex-wrap items-baseline gap-x-3">
+          <span class="font-semibold" th:text="|N° ${p.id}|">N° 1</span>
+          <span class="text-sm text-tinta-suave" th:text="${#temporals.format(p.creado, 'dd/MM HH:mm')}">10/12 15:30</span>
+        </p>
+        <ul class="mt-2 text-sm">
+          <li th:each="l : ${p.lineas}">
+            <span class="tabular-nums" th:text="|${l.cantidad} ×|">1 ×</span> <span th:text="${l.nombre}">Labial</span>
+            <span th:if="${l.tono}" class="text-tinta-suave" th:text="|(${l.tono})|">(Rojo)</span>
+          </li>
+        </ul>
+        <p class="mt-2 font-semibold tabular-nums" th:text="|Total S/ ${#numbers.formatDecimal(p.total, 1, 2, 'POINT')}|">Total S/ 39.90</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full px-3 py-1 text-xs font-bold"
+              th:classappend="${p.estado.name() == 'ENTREGADO'} ? 'bg-whatsapp/15 text-whatsapp' : (${p.estado.name() == 'PENDIENTE'} ? 'bg-frambuesa-clara text-frambuesa' : 'bg-arena text-tinta-suave')"
+              th:text="${p.estado.texto}">Por entregar</span>
+        <form th:if="${p.estado.name() == 'PENDIENTE'}" th:action="@{/admin/pedidos/{id}/estado(id=${p.id})}" method="post" data-sin-recargar>
+          <input type="hidden" name="estado" value="ENTREGADO">
+          <button type="submit" class="boton-principal min-h-11 px-4 text-sm">Entregado</button>
+        </form>
+        <form th:if="${p.estado.name() != 'CANCELADO'}" th:action="@{/admin/pedidos/{id}/estado(id=${p.id})}" method="post"
+              data-sin-recargar data-confirmar="¿Cancelar este pedido? Sus unidades vuelven al inventario.">
+          <input type="hidden" name="estado" value="CANCELADO">
+          <button type="submit" class="boton-secundario min-h-11 px-4 text-sm">Cancelar</button>
+        </form>
+      </div>
+    </li>
+  </ul>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

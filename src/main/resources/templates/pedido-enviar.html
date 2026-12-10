@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Envía tu pedido · GreysiStore', 'Último paso: envía tu pedido por WhatsApp.')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+
+<main id="contenido" class="envoltura flex min-h-[75svh] items-center py-16">
+  <div class="mx-auto w-full max-w-xl animate-entrar">
+    <p class="etiqueta" th:text="|Pedido N° ${pedido.id}|">Pedido N° 1</p>
+    <h1 class="mt-4 text-4xl font-medium tracking-tight md:text-5xl">Tus productos quedaron separados. Envíanos el pedido</h1>
+    <p class="mt-4 text-lg text-tinta-suave">Te los guardamos mientras coordinamos el pago y la entrega por WhatsApp.</p>
+
+    <ul class="mt-8 divide-y divide-tinta/10 rounded-3xl bg-white px-6 ring-1 ring-tinta/5">
+      <li th:each="l : ${pedido.lineas}" class="flex justify-between gap-4 py-4">
+        <span><span class="tabular-nums" th:text="|${l.cantidad} ×|">1 ×</span> <span th:text="${l.nombre}">Labial</span>
+          <span th:if="${l.tono}" class="text-tinta-suave" th:text="|(${l.tono})|">(Rojo)</span></span>
+        <span class="tabular-nums" th:text="|S/ ${#numbers.formatDecimal(l.subtotal, 1, 2, 'POINT')}|">S/ 39.90</span>
+      </li>
+      <li class="flex justify-between gap-4 py-4 text-lg font-bold">
+        <span>Total</span><span class="tabular-nums" th:text="|S/ ${#numbers.formatDecimal(pedido.total, 1, 2, 'POINT')}|">S/ 39.90</span>
+      </li>
+    </ul>
+
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a th:href="${enlace}" target="_blank" rel="noopener" class="boton-whatsapp flex-1">Enviar por WhatsApp</a>
+      <a th:href="@{/catalogo}" class="boton-secundario">Seguir comprando</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

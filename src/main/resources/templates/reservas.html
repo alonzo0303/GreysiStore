@@ -103,9 +103,9 @@
             <legend class="flex items-center gap-3 text-lg font-semibold">
               <span class="grid size-8 place-items-center rounded-full bg-tinta text-sm text-white">2</span> Día
             </legend>
-            <ul class="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6">
+            <ul class="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6" data-parte="dias">
               <li th:each="d : ${dias}">
-                <a th:href="@{/reservas(servicio=${reserva.servicio}, fecha=${d.iso})} + '#agenda'"
+                <a th:href="@{/reservas(servicio=${reserva.servicio}, fecha=${d.iso})} + '#agenda'" th:data-fecha="${d.iso}"
                    class="flex min-h-16 flex-col items-center justify-center rounded-2xl ring-1 transition-[background-color,color,transform] duration-200 active:scale-95"
                    th:classappend="${d.iso == fechaIso} ? 'bg-tinta text-white ring-tinta' : 'bg-white ring-tinta/10 hover:ring-tinta/40'"
                    th:attr="aria-current=${d.iso == fechaIso ? 'date' : null}">
@@ -120,13 +120,15 @@
               <input id="fecha" type="date" th:field="*{fecha}" th:min="${hoy}" th:max="${ultimoDia}" class="campo" data-recargar
                      th:attr="aria-invalid=${#fields.hasErrors('fecha')}">
             </div>
-            <p th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
-            <p th:if="${fechaCerrada and !#fields.hasErrors('fecha')}" class="mt-2 text-sm font-semibold text-frambuesa">Ese día el salón está cerrado. Elige otro.</p>
+            <div data-parte="aviso-fecha">
+              <p th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
+              <p th:if="${fechaCerrada and !#fields.hasErrors('fecha')}" class="mt-2 text-sm font-semibold text-frambuesa">Ese día el salón está cerrado. Elige otro.</p>
+            </div>
             <noscript><button type="submit" formmethod="get" class="boton-secundario mt-4 min-h-11">Ver horas</button></noscript>
           </fieldset>
 
           <!-- 3. Hora -->
-          <fieldset>
+          <fieldset data-parte="horas">
             <legend class="flex items-center gap-3 text-lg font-semibold">
               <span class="grid size-8 place-items-center rounded-full bg-tinta text-sm text-white">3</span> Hora
               <span th:if="${fechaTexto != null and elegido != null}" class="text-sm font-normal text-tinta-suave" th:text="|· ${fechaTexto}|">· Lunes 15</span>
@@ -190,7 +192,7 @@
         </div>
 
         <!-- Resumen -->
-        <aside class="rounded-3xl bg-arena p-6 sm:p-8 lg:sticky lg:top-24 lg:self-start" aria-labelledby="titulo-tu-cita">
+        <aside class="rounded-3xl bg-arena p-6 sm:p-8 lg:sticky lg:top-24 lg:self-start" aria-labelledby="titulo-tu-cita" data-parte="resumen">
           <h3 id="titulo-tu-cita" class="text-2xl font-medium">Tu cita</h3>
           <dl class="mt-5 space-y-3 text-[15px]">
             <div class="flex justify-between gap-4"><dt class="text-tinta-suave">Servicio</dt><dd class="text-right font-semibold" th:text="${elegido != null ? elegido.nombre : '—'}">—</dd></div>

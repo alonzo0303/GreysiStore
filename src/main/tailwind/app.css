@@ -108,6 +108,16 @@
   }
 }
 
+/* Mientras se cargan las horas de otro día o servicio */
+[data-reserva] [data-parte="horas"],
+[data-reserva] [data-parte="resumen"] {
+  transition: opacity 150ms ease;
+}
+[data-reserva][aria-busy="true"] [data-parte="horas"],
+[data-reserva][aria-busy="true"] [data-parte="resumen"] {
+  opacity: 0.5;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important;

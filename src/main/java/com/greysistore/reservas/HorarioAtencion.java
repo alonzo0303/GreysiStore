@@ -60,15 +60,17 @@ public class HorarioAtencion {
         return fecha != null && !fecha.isBefore(hoy()) && !fecha.isAfter(ultimoDiaReservable()) && abre(fecha);
     }
 
-    /** Horas de inicio posibles para un servicio en una fecha. */
-    public List<LocalTime> horasLibres(LocalDate fecha, Servicio servicio) {
+    /**
+     * Horas de inicio posibles para un servicio en una fecha, sin mirar las citas:
+     * cada 30 minutos, terminando antes del cierre y, si es hoy, con una hora de anticipación.
+     */
+    public List<LocalTime> horasDeInicio(LocalDate fecha, Servicio servicio) {
         List<LocalTime> horas = new ArrayList<>();
         if (!fechaValida(fecha) || servicio == null) return horas;
         Tramo tramo = semana.get(fecha.getDayOfWeek());
         LocalDateTime ahora = LocalDateTime.now(ZONA);
         LocalTime hora = tramo.abre();
         while (!hora.plusMinutes(servicio.duracionMinutos()).isAfter(tramo.cierra())) {
-            // Para hoy, solo horas con al menos una hora de anticipación.
             if (fecha.atTime(hora).isAfter(ahora.plusHours(1))) {
                 horas.add(hora);
             }

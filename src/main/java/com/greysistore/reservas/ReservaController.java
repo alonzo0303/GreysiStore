@@ -1,7 +1,6 @@
 package com.greysistore.reservas;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -14,6 +13,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.greysistore.web.TiendaProperties;
 
@@ -34,11 +34,14 @@ public class ReservaController {
 
     private final ServiciosService servicios;
     private final HorarioAtencion horario;
+    private final AgendaService agenda;
     private final TiendaProperties tienda;
 
-    public ReservaController(ServiciosService servicios, HorarioAtencion horario, TiendaProperties tienda) {
+    public ReservaController(ServiciosService servicios, HorarioAtencion horario, AgendaService agenda,
+                             TiendaProperties tienda) {
         this.servicios = servicios;
         this.horario = horario;
+        this.agenda = agenda;
         this.tienda = tienda;
     }
 
@@ -55,7 +58,8 @@ public class ReservaController {
     }
 
     @PostMapping
-    public String enviar(@Valid @ModelAttribute("reserva") ReservaForm form, BindingResult errores, Model model) {
+    public String enviar(@Valid @ModelAttribute("reserva") ReservaForm form, BindingResult errores, Model model,
+                         RedirectAttributes redirect) {
         Servicio servicio = servicios.buscar(form.getServicio()).orElse(null);
         if (form.getServicio() != null && servicio == null) {
             errores.rejectValue("servicio", "invalido", "Elige un servicio de la lista.");
@@ -63,27 +67,40 @@ public class ReservaController {
         if (form.getFecha() != null && !horario.fechaValida(form.getFecha())) {
             errores.rejectValue("fecha", "invalida", "Elige un día de atención dentro de los próximos 30 días.");
         }
-        if (servicio != null && form.getHora() != null && horario.fechaValida(form.getFecha())
-                && !horario.horasLibres(form.getFecha(), servicio).contains(form.getHora())) {
-            errores.rejectValue("hora", "invalida", "Esa hora ya no está disponible. Elige otra.");
-        }
         if (errores.hasErrors()) {
             prepararPagina(form, model);
             return "reservas";
         }
 
-        model.addAttribute("servicio", servicio);
-        model.addAttribute("reserva", form);
-        model.addAttribute("fechaTexto", HorarioAtencion.fechaLarga(form.getFecha()));
-        model.addAttribute("horaTexto", form.getHora().format(HH_MM));
-        model.addAttribute("enlace", tienda.enlaceWhatsApp(mensaje(form, servicio)));
+        Reserva reserva = agenda.reservar(servicio, form);
+        if (reserva == null) {
+            errores.rejectValue("hora", "ocupada", "Esa hora no está disponible. Elige otra.");
+            form.setHora(null);
+            prepararPagina(form, model);
+            return "reservas";
+        }
+
+        redirect.addFlashAttribute("servicio", servicio);
+        redirect.addFlashAttribute("reservaGuardada", form);
+        redirect.addFlashAttribute("fechaTexto", HorarioAtencion.fechaLarga(form.getFecha()));
+        redirect.addFlashAttribute("horaTexto", form.getHora().format(HH_MM));
+        redirect.addFlashAttribute("enlace", tienda.enlaceWhatsApp(mensaje(form, servicio)));
+        return "redirect:/reservas/enviar";
+    }
+
+    /** Último paso: la cita ya está guardada; falta avisar por WhatsApp. */
+    @GetMapping("/enviar")
+    public String enviarPorWhatsApp(Model model) {
+        if (!model.containsAttribute("reservaGuardada")) {
+            return "redirect:/reservas";
+        }
         return "reserva-enviar";
     }
 
     private void prepararPagina(ReservaForm form, Model model) {
         Servicio elegido = servicios.buscar(form.getServicio()).orElse(null);
         LocalDate fecha = form.getFecha();
-        List<LocalTime> horas = elegido != null && fecha != null ? horario.horasLibres(fecha, elegido) : List.of();
+        List<AgendaService.Hora> horas = agenda.horas(fecha, elegido);
 
         model.addAttribute("serviciosPorTipo", servicios.porTipo());
         model.addAttribute("tiposServicio", TipoServicio.values());
@@ -97,7 +114,8 @@ public class ReservaController {
         model.addAttribute("ultimoDia", horario.ultimoDiaReservable());
         model.addAttribute("fechaCerrada", fecha != null && !horario.abre(fecha));
         model.addAttribute("fechaTexto", fecha == null ? null : HorarioAtencion.fechaLarga(fecha));
-        model.addAttribute("horas", horas.stream().map(h -> h.format(HH_MM)).toList());
+        model.addAttribute("horas", horas);
+        model.addAttribute("hayHorasLibres", horas.stream().anyMatch(AgendaService.Hora::isLibre));
         model.addAttribute("horaElegida", form.getHora() == null ? null : form.getHora().format(HH_MM));
         model.addAttribute("tablaHorario", horario.tabla());
     }
@@ -112,7 +130,7 @@ public class ReservaController {
         if (form.getNota() != null && !form.getNota().isBlank()) {
             texto.append("• Nota: ").append(form.getNota()).append("\n");
         }
-        texto.append("\n¿Me confirman si está disponible?");
+        texto.append("\nYa la separé en la web. ¿Me la confirman?");
         return texto.toString();
     }
 }

@@ -37,3 +37,6 @@ build/
 shots/
 node_modules/
 .claude/
+
+### Base de datos local ###
+data/

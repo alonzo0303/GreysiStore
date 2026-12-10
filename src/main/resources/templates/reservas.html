@@ -134,16 +134,29 @@
             <p th:if="${elegido == null or fechaIso == null}" class="mt-4 rounded-2xl bg-arena px-5 py-4 text-sm text-tinta-suave">
               Elige un servicio y un día para ver las horas libres.
             </p>
-            <p th:if="${elegido != null and fechaIso != null and horas.isEmpty() and !fechaCerrada}" class="mt-4 rounded-2xl bg-arena px-5 py-4 text-sm text-tinta-suave">
-              No quedan horas para este servicio ese día. Prueba con otro día.
+            <p th:if="${elegido != null and fechaIso != null and !hayHorasLibres and !fechaCerrada}" class="mt-4 rounded-2xl bg-arena px-5 py-4 text-sm text-tinta-suave">
+              No quedan horas libres para este servicio ese día. Prueba con otro día.
             </p>
             <div th:unless="${horas.isEmpty()}" class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
-              <label th:each="h : ${horas}" class="cursor-pointer">
-                <input type="radio" name="hora" th:value="${h}" th:checked="${h == horaElegida}" class="peer sr-only">
-                <span class="flex min-h-12 items-center justify-center rounded-2xl bg-white font-semibold tabular-nums ring-1 ring-tinta/10 transition-colors hover:ring-tinta/40 peer-checked:bg-frambuesa peer-checked:text-white peer-checked:ring-frambuesa peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-frambuesa"
-                      th:text="${h}">10:00</span>
+              <label th:each="h : ${horas}" th:class="${h.libre} ? 'cursor-pointer' : 'cursor-not-allowed'"
+                     th:title="${h.estado.name() == 'OCUPADA'} ? 'Ya hay una cita a esta hora' : (${h.estado.name() == 'NO_ALCANZA'} ? 'El servicio no termina antes de la siguiente cita' : null)">
+                <input type="radio" name="hora" th:value="${h.texto}" th:checked="${h.libre and h.texto == horaElegida}" th:disabled="${!h.libre}" class="peer sr-only">
+                <span th:if="${h.libre}"
+                      class="flex min-h-12 items-center justify-center rounded-2xl bg-white font-semibold tabular-nums ring-1 ring-tinta/10 transition-colors hover:ring-tinta/40 peer-checked:bg-frambuesa peer-checked:text-white peer-checked:ring-frambuesa peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-frambuesa"
+                      th:text="${h.texto}">10:00</span>
+                <span th:unless="${h.libre}"
+                      class="flex min-h-12 flex-col items-center justify-center rounded-2xl leading-tight tabular-nums"
+                      th:classappend="${h.estado.name() == 'OCUPADA'} ? 'bg-tinta/10 text-tinta-suave' : 'bg-arena text-tinta-suave/70'">
+                  <span class="text-sm font-semibold line-through" th:text="${h.texto}">10:00</span>
+                  <span class="text-[11px]" th:text="${h.estado.name() == 'OCUPADA'} ? 'Ocupado' : 'No alcanza'">Ocupado</span>
+                </span>
               </label>
             </div>
+            <ul th:unless="${horas.isEmpty()}" class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-tinta-suave">
+              <li class="flex items-center gap-2"><span class="size-3 rounded bg-white ring-1 ring-tinta/20"></span> Libre</li>
+              <li class="flex items-center gap-2"><span class="size-3 rounded bg-tinta/10"></span> Ocupado: ya hay una cita</li>
+              <li class="flex items-center gap-2"><span class="size-3 rounded bg-arena ring-1 ring-tinta/10"></span> No alcanza: tu servicio chocaría con la cita siguiente</li>
+            </ul>
             <p th:if="${#fields.hasErrors('hora')}" th:errors="*{hora}" class="mt-2 text-sm font-semibold text-frambuesa">Error</p>
           </fieldset>
 

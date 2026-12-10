@@ -6,16 +6,16 @@
 
 <main id="contenido" class="envoltura flex min-h-[75svh] items-center py-16">
   <div class="mx-auto w-full max-w-xl animate-entrar">
-    <p class="etiqueta">Último paso</p>
-    <h1 class="mt-4 text-4xl font-medium tracking-tight md:text-5xl">Envía tu solicitud por WhatsApp</h1>
-    <p class="mt-4 text-lg text-tinta-suave">Tu cita queda reservada cuando te respondemos confirmando el horario.</p>
+    <p class="etiqueta">Hora separada</p>
+    <h1 class="mt-4 text-4xl font-medium tracking-tight md:text-5xl">Tu hora quedó separada. Avísanos por WhatsApp</h1>
+    <p class="mt-4 text-lg text-tinta-suave">Nadie más puede tomar este horario. Envía el mensaje para que te confirmemos la cita.</p>
 
     <dl class="mt-8 divide-y divide-tinta/10 rounded-3xl bg-white px-6 ring-1 ring-tinta/5">
       <div class="flex justify-between gap-4 py-4"><dt class="text-tinta-suave">Servicio</dt><dd class="text-right font-semibold" th:text="${servicio.nombre}">Manicure</dd></div>
       <div class="flex justify-between gap-4 py-4"><dt class="text-tinta-suave">Día</dt><dd class="text-right" th:text="${fechaTexto}">Lunes 15 de diciembre</dd></div>
       <div class="flex justify-between gap-4 py-4"><dt class="text-tinta-suave">Hora</dt><dd class="font-semibold tabular-nums" th:text="${horaTexto}">10:00</dd></div>
       <div class="flex justify-between gap-4 py-4"><dt class="text-tinta-suave">Duración</dt><dd th:text="${servicio.duracionTexto}">45 min</dd></div>
-      <div class="flex justify-between gap-4 py-4"><dt class="text-tinta-suave">A nombre de</dt><dd class="text-right" th:text="${reserva.nombre}">Ana</dd></div>
+      <div class="flex justify-between gap-4 py-4"><dt class="text-tinta-suave">A nombre de</dt><dd class="text-right" th:text="${reservaGuardada.nombre}">Ana</dd></div>
       <div class="flex justify-between gap-4 py-4 text-lg font-bold">
         <dt>Precio</dt>
         <dd class="tabular-nums" th:text="${(servicio.desde ? 'desde ' : '') + 'S/ ' + #numbers.formatDecimal(servicio.precio, 1, 0, 'POINT')}">S/ 25</dd>
@@ -24,7 +24,7 @@
 
     <div class="mt-8 flex flex-col gap-3 sm:flex-row">
       <a th:href="${enlace}" target="_blank" rel="noopener" class="boton-whatsapp flex-1">Enviar por WhatsApp</a>
-      <a th:href="@{/reservas(servicio=${servicio.slug}, fecha=${reserva.fecha})} + '#agenda'" class="boton-secundario">Cambiar algo</a>
+      <a th:href="@{/}" class="boton-secundario">Volver al inicio</a>
     </div>
   </div>
 </main>

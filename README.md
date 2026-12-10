@@ -18,6 +18,18 @@ Abre <http://localhost:8080>. Si el puerto 8080 está ocupado, usa otro:
 $env:PORT = "8081"; .\mvnw.cmd spring-boot:run
 ```
 
+## Panel de citas
+
+Las citas se guardan en una base de datos H2 (archivo en la carpeta `data/`, que no se sube a GitHub). Una cita pendiente o confirmada ocupa su horario en la web según la duración del servicio; al cancelarla, el horario se libera.
+
+Para ver, confirmar o cancelar citas entra a <http://localhost:8080/admin/reservas> con el usuario `greysi` y tu clave. Define la clave antes de arrancar:
+
+```powershell
+$env:ADMIN_CLAVE = "tu-clave-segura"; .\mvnw.cmd spring-boot:run
+```
+
+Si no la defines, al arrancar se genera una clave temporal y se muestra en la consola (busca `ADMIN_CLAVE`).
+
 ## Estilos (Tailwind)
 
 El CSS ya compilado está en `src/main/resources/static/css/app.css`, así que la web funciona sin Node. Si cambias clases en las plantillas o en `src/main/tailwind/app.css`, vuelve a compilarlo (necesitas Node):
@@ -46,7 +58,7 @@ npm run css:watch     # mientras editas
 - Poner el número real de WhatsApp (ahora es `51900000000`, de prueba) y el enlace de Instagram.
 - Reemplazar las fotos: son provisionales de Wikimedia Commons (ver `CREDITOS.md`). Lo ideal: cada producto sobre un fondo liso, con luz de ventana.
 - Revisar los servicios del salón, sus precios y duraciones, y el horario (lunes a viernes 9 a 20, sábado 9 a 18, domingo cerrado): son ejemplos.
-- Las reservas no bloquean la agenda solas: la cita se confirma cuando respondes por WhatsApp.
+- Las citas se separan solas en la web; confírmalas o cancélalas en `/admin/reservas`. Si alguien separa una hora y no escribe, cancélala para liberarla.
 - Revisar precios, monto de envío gratis (S/ 99, en `Carrito.java`), horario de atención y formas de pago, que son ejemplos.
 - Logo: por ahora el nombre va escrito en tipografía; si hay logo, va en `fragmentos.html`.
 

@@ -1,6 +1,10 @@
 package com.greysistore.web;
 
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,6 +50,18 @@ public class CarritoController {
         carrito.agregar(producto, producto.tonoPorNombre(tono), cantidad);
         redirect.addFlashAttribute("agregado", producto.nombre());
         return "redirect:" + destinoSeguro(volver);
+    }
+
+    /** Igual que agregar, pero responde JSON para que la página no se recargue. */
+    @PostMapping(value = "/agregar", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public Map<String, Object> agregarSinRecargar(@RequestParam String slug,
+                                                  @RequestParam(required = false) String tono,
+                                                  @RequestParam(defaultValue = "1") int cantidad) {
+        Producto producto = catalogo.buscar(slug)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
+        carrito.agregar(producto, producto.tonoPorNombre(tono), cantidad);
+        return Map.of("producto", producto.nombre(), "cantidadCarrito", carrito.getCantidadTotal());
     }
 
     @PostMapping("/actualizar")

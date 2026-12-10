@@ -40,9 +40,9 @@ Greysi<span class="text-frambuesa">Store</span></a>
     <div class="flex items-center gap-2">
       <a th:href="@{/reservas}" class="boton-principal hidden min-h-11 px-5 text-sm sm:inline-flex">Reservar cita</a>
       <a th:href="@{/carrito}" class="relative inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-arena"
-         th:aria-label="|Carrito, ${cantidadCarrito} productos|">
+         th:aria-label="|Carrito, ${cantidadCarrito} productos|" data-carrito-enlace>
         <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-        <span th:if="${cantidadCarrito > 0}" th:text="${cantidadCarrito}"
+        <span th:text="${cantidadCarrito}" data-carrito-cantidad th:classappend="${cantidadCarrito == 0} ? 'hidden'"
               class="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-frambuesa px-1 text-[11px] font-bold leading-5 text-white tabular-nums">2</span>
       </a>
       <button type="button" class="inline-flex size-11 items-center justify-center rounded-full hover:bg-arena xl:hidden"

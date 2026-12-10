@@ -18,11 +18,19 @@ Abre <http://localhost:8080>. Si el puerto 8080 está ocupado, usa otro:
 $env:PORT = "8081"; .\mvnw.cmd spring-boot:run
 ```
 
-## Panel de citas
+## Panel interno (citas, pedidos e inventario)
 
-Las citas se guardan en una base de datos H2 (archivo en la carpeta `data/`, que no se sube a GitHub). Una cita pendiente o confirmada ocupa su horario en la web según la duración del servicio; al cancelarla, el horario se libera.
+Los datos se guardan en una base de datos H2 (carpeta `data/`, que no se sube a GitHub). Las fotos que subas desde el panel quedan en `data/imagenes/`.
 
-Para ver, confirmar o cancelar citas entra a <http://localhost:8080/admin/reservas> con el usuario `greysi` y tu clave. Define la clave antes de arrancar:
+Entra a <http://localhost:8080/admin/reservas> con el usuario `greysi` y tu clave. No hay enlace al panel en la web: guárdalo en favoritos. Arriba tiene tres pestañas:
+
+- **Citas**: confirmar o cancelar. Una cita pendiente o confirmada ocupa su horario según la duración del servicio; al cancelarla se libera.
+- **Pedidos**: cada pedido hecho desde el carrito descuenta el stock. Márcalo como entregado o cancélalo (las unidades vuelven al inventario).
+- **Inventario**: stock de cada producto, cuáles están agotados o bajos y cuántas unidades comprar para llegar al ideal. Desde aquí se agregan productos nuevos con foto, se editan o se sacan de la tienda.
+
+La tienda no deja comprar más de lo que hay en stock: un producto en 0 se muestra como agotado.
+
+Define la clave antes de arrancar:
 
 ```powershell
 $env:ADMIN_CLAVE = "tu-clave-segura"; .\mvnw.cmd spring-boot:run

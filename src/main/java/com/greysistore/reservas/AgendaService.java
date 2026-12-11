@@ -11,7 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * La agenda del salón: qué horas están libres u ocupadas para un servicio,
- * según su duración y las citas ya guardadas.
+ * según su duración y las citas confirmadas. Una cita pendiente no ocupa la hora
+ * hasta que el salón la confirma (por ejemplo, al recibir el adelanto).
  */
 @Service
 public class AgendaService {
@@ -34,13 +35,13 @@ public class AgendaService {
     }
 
     /**
-     * Todas las horas de inicio del día para el servicio. OCUPADA: ya hay una cita a esa hora.
+     * Todas las horas de inicio del día para el servicio. OCUPADA: ya hay una cita confirmada a esa hora.
      * NO_ALCANZA: a esa hora está libre, pero el servicio chocaría con la cita siguiente.
      */
     @Transactional(readOnly = true)
     public List<Hora> horas(LocalDate fecha, Servicio servicio) {
         if (fecha == null || servicio == null) return List.of();
-        List<Reserva> delDia = reservas.findByFechaAndEstadoNot(fecha, EstadoReserva.CANCELADA);
+        List<Reserva> delDia = reservas.findByFechaAndEstado(fecha, EstadoReserva.CONFIRMADA);
         return horario.horasDeInicio(fecha, servicio).stream()
                 .map(inicio -> new Hora(inicio.format(HH_MM), estado(inicio, servicio, delDia)))
                 .toList();
@@ -74,8 +75,27 @@ public class AgendaService {
         return reservas.findByFechaGreaterThanEqualOrderByFechaAscInicioAsc(horario.hoy());
     }
 
+    /**
+     * Cambia el estado de una cita. No deja confirmar una cita que choca con otra ya
+     * confirmada: devuelve esa otra cita para avisar; null si se pudo cambiar.
+     */
     @Transactional
-    public void cambiarEstado(Long id, EstadoReserva estado) {
-        reservas.findById(id).ifPresent(r -> r.setEstado(estado));
+    public synchronized Reserva cambiarEstado(Long id, EstadoReserva estado) {
+        Reserva r = reservas.findById(id).orElse(null);
+        if (r == null) return null;
+        if (estado == EstadoReserva.CONFIRMADA) {
+            Reserva choque = chocaConConfirmada(r);
+            if (choque != null) return choque;
+        }
+        r.setEstado(estado);
+        return null;
+    }
+
+    /** La cita confirmada con la que se cruza esta, o null si no choca con ninguna. */
+    @Transactional(readOnly = true)
+    public Reserva chocaConConfirmada(Reserva r) {
+        return reservas.findByFechaAndEstado(r.getFecha(), EstadoReserva.CONFIRMADA).stream()
+                .filter(o -> !o.getId().equals(r.getId()) && o.seCruzaCon(r.getInicio(), r.getFin()))
+                .findFirst().orElse(null);
     }
 }

@@ -130,7 +130,7 @@ public class ReservaController {
         if (form.getNota() != null && !form.getNota().isBlank()) {
             texto.append("• Nota: ").append(form.getNota()).append("\n");
         }
-        texto.append("\nYa la separé en la web. ¿Me la confirman?");
+        texto.append("\nLa pedí desde la web. ¿Cómo hago el adelanto para confirmarla?");
         return texto.toString();
     }
 }

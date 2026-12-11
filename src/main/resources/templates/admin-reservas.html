@@ -7,7 +7,10 @@
 <main id="contenido" class="envoltura min-h-[70svh] pb-24 pt-12 md:pt-16" data-panel>
   <nav th:replace="~{fragmentos :: panelNav}"></nav>
   <h1 class="mt-8 text-5xl font-medium tracking-tight md:text-6xl">Próximas citas</h1>
-  <p class="mt-3 text-tinta-suave">Hoy es <span th:text="${hoy}">jueves 10 de diciembre</span>. Las citas canceladas liberan su horario en la web.</p>
+  <p class="mt-3 text-tinta-suave">Hoy es <span th:text="${hoy}">jueves 10 de diciembre</span>.</p>
+
+  <p th:if="${error}" role="alert" class="mt-6 max-w-3xl rounded-2xl bg-frambuesa-clara px-5 py-4 font-semibold text-frambuesa" th:text="${error}">No se puede confirmar.</p>
+  <p class="mt-3 max-w-3xl text-sm text-tinta-suave">Las citas por confirmar no ocupan el horario en la web. Al confirmarlas (cuando llegue el adelanto) ese horario se marca como ocupado.</p>
 
   <p th:if="${porDia.isEmpty()}" class="mt-10 max-w-lg rounded-3xl bg-white p-8 ring-1 ring-tinta/5 text-lg">Todavía no hay citas.</p>
 
@@ -25,6 +28,7 @@
               <a th:href="|https://wa.me/51${r.celular}|" target="_blank" rel="noopener" class="enlace text-whatsapp" th:text="${r.celular}">987654321</a>
             </p>
             <p th:if="${r.nota != null and !r.nota.isBlank()}" class="mt-1 text-sm" th:text="|Nota: ${r.nota}|">Nota</p>
+            <p th:if="${chocan.contains(r.id)}" class="mt-1 text-sm font-semibold text-frambuesa">Choca con una cita ya confirmada.</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">

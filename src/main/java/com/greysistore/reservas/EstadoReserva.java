@@ -1,6 +1,6 @@
 package com.greysistore.reservas;
 
-/** Una cita pendiente o confirmada ocupa la agenda; una cancelada la libera. */
+/** Solo una cita confirmada (con adelanto) ocupa la agenda; pendiente o cancelada no. */
 public enum EstadoReserva {
     PENDIENTE("Por confirmar"),
     CONFIRMADA("Confirmada"),

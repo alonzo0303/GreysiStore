@@ -76,6 +76,58 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
+    // Si falta algo, bajar exactamente a ese campo y marcarlo, sin enviar.
+    const ponerError = (elemento, contenedor, mensaje) => {
+      let aviso = contenedor.querySelector("[data-error]");
+      if (!aviso) {
+        aviso = document.createElement("p");
+        aviso.dataset.error = "";
+        aviso.className = "mt-2 text-sm font-semibold text-frambuesa";
+        contenedor.append(aviso);
+      }
+      aviso.textContent = mensaje;
+      if (elemento.matches("input, select, textarea")) elemento.setAttribute("aria-invalid", "true");
+    };
+    const irAlError = (elemento) => {
+      elemento.scrollIntoView({ behavior: "smooth", block: "center" });
+      const foco = elemento.matches("input, select, textarea") ? elemento : elemento.querySelector("input:not([disabled])");
+      foco?.focus({ preventScroll: true });
+    };
+
+    formReserva.addEventListener("submit", (e) => {
+      formReserva.querySelectorAll("[data-error]").forEach((a) => a.remove());
+      formReserva.querySelectorAll('[aria-invalid="true"]').forEach((c) => c.removeAttribute("aria-invalid"));
+      const nombre = formReserva.querySelector("#nombre");
+      const celular = formReserva.querySelector("#celular");
+      const horas = formReserva.querySelector('[data-campo="hora"]');
+      const numero = celular.value.replace(/[\s-]/g, "");
+      const errores = [];
+      if (!campoServicio.value) errores.push([campoServicio, campoServicio.parentElement, "Elige un servicio."]);
+      if (!campoFecha.value) errores.push([campoFecha, campoFecha.parentElement, "Elige una fecha."]);
+      if (horas && !horas.querySelector("input[name=hora]:checked")) errores.push([horas, horas, "Elige una hora."]);
+      if (!nombre.value.trim()) errores.push([nombre, nombre.parentElement, "Escribe tu nombre."]);
+      if (!numero) errores.push([celular, celular.parentElement, "Escribe tu celular."]);
+      else if (!/^9\d{8}$/.test(numero)) errores.push([celular, celular.parentElement, "Escribe un celular de 9 dígitos que empiece con 9."]);
+      if (!errores.length) return;
+      e.preventDefault();
+      errores.forEach(([el, cont, msg]) => ponerError(el, cont, msg));
+      irAlError(errores[0][0]);
+    });
+
+    // Al corregir un campo, se quita su aviso.
+    formReserva.addEventListener("input", (e) => {
+      const cont = e.target.closest('[data-campo="hora"]') || e.target.parentElement;
+      cont.querySelector("[data-error]")?.remove();
+      e.target.removeAttribute("aria-invalid");
+    });
+
+    // Si el servidor devolvió errores (p. ej. la hora se acaba de ocupar), bajar al primero.
+    const primerError = formReserva.querySelector("[data-error]");
+    if (primerError) {
+      const cont = primerError.closest("fieldset, div");
+      irAlError(cont.querySelector("input:not([type=hidden]), select, textarea") || cont);
+    }
+
     campoServicio.addEventListener("change", actualizarAgenda);
     campoFecha.addEventListener("change", actualizarAgenda);
     formReserva.addEventListener("click", (e) => {

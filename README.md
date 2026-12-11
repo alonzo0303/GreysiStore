@@ -24,7 +24,7 @@ Los datos se guardan en una base de datos H2 (carpeta `data/`, que no se sube a 
 
 Entra a <http://localhost:8080/admin/reservas> con el usuario `greysi` y tu clave. No hay enlace al panel en la web: guárdalo en favoritos. Arriba tiene tres pestañas:
 
-- **Citas**: confirmar o cancelar. Una cita pendiente o confirmada ocupa su horario según la duración del servicio; al cancelarla se libera.
+- **Citas**: confirmar o cancelar. Solo una cita confirmada (por ejemplo, al recibir el adelanto) ocupa su horario en la web, según la duración del servicio; una pendiente no. El panel no deja confirmar dos citas que se cruzan.
 - **Pedidos**: cada pedido hecho desde el carrito descuenta el stock. Márcalo como entregado o cancélalo (las unidades vuelven al inventario).
 - **Inventario**: stock de cada producto, cuáles están agotados o bajos y cuántas unidades comprar para llegar al ideal. Desde aquí se agregan productos nuevos con foto, se editan o se sacan de la tienda.
 
